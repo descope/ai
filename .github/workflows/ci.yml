@@ -14,8 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-      - uses: astral-sh/setup-uv@v10
-      - run: bun install --frozen-lockfile
+      - uses: astral-sh/setup-uv@v10.4.1
+      - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run lint
       - run: uvx ruff check . && uvx ruff format --check .
 
@@ -28,7 +28,7 @@ jobs:
         run: |
           for d in $(git ls-files 'examples/**/package.json' | xargs -n1 dirname); do
             echo "::group::$d"
-            (cd "$d" && bun install --frozen-lockfile && bunx tsc --noEmit && bun audit) || exit 1
+            (cd "$d" && bun install --frozen-lockfile --ignore-scripts && bunx tsc --noEmit && bun audit) || exit 1
             echo "::endgroup::"
           done
 
@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.1
       - name: Sync, audit and compile each example
         run: |
           for d in $(git ls-files 'examples/**/uv.lock' | xargs -n1 dirname); do

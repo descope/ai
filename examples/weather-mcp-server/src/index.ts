@@ -90,7 +90,7 @@ interface ForecastResponse {
 	};
 }
 
-export class MyMCP extends McpAgent<Bindings, State, Props> {
+export class MyMCP extends McpAgent<Env, State, Props> {
 	server = new McpServer({
 		name: "Weather MCP",
 		version: "1.0.0",
@@ -261,7 +261,7 @@ app.route("/sse", new Hono().mount("/", (req, env, ctx) => {
 	ctx.props = {
 		bearerToken: authHeader,
 	};
-	return MyMCP.mount("/sse").fetch(req, env, ctx);
+	return MyMCP.serveSSE("/sse").fetch(req, env, ctx);
 }));
 
 export default app;

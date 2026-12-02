@@ -13,14 +13,15 @@ You can connect to the server using the [Cloudflare Playground](https://playgrou
 Before you begin, ensure you have:
 
 - A [Descope](https://www.descope.com/) account and project
-- Node.js version `18.x` or higher
+- [Bun](https://bun.sh/) version `1.x` or higher
 - A Cloudflare account (for deployment)
 
 ## Develop locally
 
-1. Get your credentials from the Descope Console:
+1. Get your credentials:
    - [Project ID](https://app.descope.com/settings/project)
    - [Management Key](https://app.descope.com/settings/company/managementkeys)
+   - [Brave Search API key](https://brave.com/search/api/)
 
 2. Create a `.dev.vars` file in your project root (this file is gitignored):
 
@@ -28,6 +29,7 @@ Before you begin, ensure you have:
 # .dev.vars
 DESCOPE_PROJECT_ID="your_project_id"
 DESCOPE_MANAGEMENT_KEY="your_management_key"
+BRAVE_SEARCH_API_KEY="your_brave_search_api_key"
 # For local development
 SERVER_URL="http://localhost:8787"
 # For production (replace with your worker URL)
@@ -38,14 +40,14 @@ SERVER_URL="http://localhost:8787"
 
 ```bash
 # clone the repository
-git clone https://github.com/descope/mcp-server-sse-notion.git
+git clone https://github.com/descope/ai.git
 
 # install dependencies
-cd mcp-server-sse-notion
-pnpm i
+cd ai/examples/brave-search-mcp-server
+bun install
 
 # run locally
-pnpm dev
+bun run dev
 ```
 
 You should be able to open [`http://localhost:8787/`](http://localhost:8787/) in your browser
@@ -54,7 +56,7 @@ You should be able to open [`http://localhost:8787/`](http://localhost:8787/) in
 
 To explore your new MCP api, you can use the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector).
 
-1. Start it with `npx @modelcontextprotocol/inspector`
+1. Start it with `bunx @modelcontextprotocol/inspector`
 2. [Within the inspector](http://localhost:5173), switch the Transport Type to `SSE` and enter `http://localhost:8787/sse` as the URL of the MCP server to connect to.
 3. Add a bearer token and click "Connect"
 4. Click "List Tools"
@@ -73,7 +75,8 @@ TODO: We need to support arbitrary headers to the `mcp-remote` proxy
 1. Set up your secrets in Cloudflare:
 
 ```bash
-wrangler secret put DESCOPE_MANAGEMENT_KEY
+bunx wrangler secret put DESCOPE_MANAGEMENT_KEY
+bunx wrangler secret put BRAVE_SEARCH_API_KEY
 ```
 
 2. Add the following to your `wrangler.jsonc` file:
@@ -90,7 +93,7 @@ wrangler secret put DESCOPE_MANAGEMENT_KEY
 3. Deploy the worker:
 
 ```bash
-pnpm deploy
+bun run deploy
 ```
 
 ## Call your newly deployed remote MCP server from a remote MCP client
@@ -98,7 +101,7 @@ pnpm deploy
 Just like you did above in "Develop locally", run the MCP inspector:
 
 ```bash
-npx @modelcontextprotocol/inspector@latest
+bunx @modelcontextprotocol/inspector@latest
 ```
 
 Then enter the `workers.dev` URL (ex: `worker-name.account-name.workers.dev/sse`) of your Worker in the inspector as the URL of the MCP server to connect to, and click "Connect".
@@ -115,7 +118,7 @@ Should anything go wrong it can be helpful to restart Claude, or to try connecti
 MCP server on the command line with the following command.
 
 ```bash
-npx mcp-remote http://localhost:8787/sse
+bunx mcp-remote http://localhost:8787/sse
 ```
 
 In some rare cases it may help to clear the files added to `~/.mcp-auth`

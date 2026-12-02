@@ -70,14 +70,14 @@ interface BraveDescription {
 	descriptions: { [id: string]: string };
 }
 
-export class MyMCP extends McpAgent<Bindings, State, Props> {
+export class MyMCP extends McpAgent<Env, State, Props> {
 	server = new McpServer({
 		name: "Brave Search MCP",
 		version: "1.0.0",
 	});
 
 	async init() {
-		const braveApiKey = (this.env as Bindings).BRAVE_SEARCH_API_KEY;
+		const braveApiKey = this.env.BRAVE_SEARCH_API_KEY;
 
 		// Check for API key
 		if (!braveApiKey) {
@@ -281,7 +281,7 @@ app.route("/sse", new Hono().mount("/", (req, env, ctx) => {
 	ctx.props = {
 		bearerToken: authHeader,
 	};
-	return MyMCP.mount("/sse").fetch(req, env, ctx);
+	return MyMCP.serveSSE("/sse").fetch(req, env, ctx);
 }));
 
 export default app;

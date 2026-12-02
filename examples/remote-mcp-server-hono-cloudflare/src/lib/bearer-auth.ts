@@ -164,7 +164,7 @@ export function descopeMcpBearerAuth(audience?: string[], requiredScopes?: strin
 
             const authInfo = await verifyAccessToken(token, jwksUrl, audience, requiredScopes);
 
-            (c.executionCtx as ExecutionContext).props = {
+            c.executionCtx.props = {
                 auth: authInfo,
             };
             await next();

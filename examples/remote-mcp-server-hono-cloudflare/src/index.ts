@@ -20,7 +20,7 @@ type Props = {
 };
 
 type State = null;
-export class MyMCP extends McpAgent<Bindings, State, Props> {
+export class MyMCP extends McpAgent<Env, State, Props> {
 	server = new McpServer({
 		name: "Demo",
 		version: "1.0.0",
@@ -32,7 +32,7 @@ export class MyMCP extends McpAgent<Bindings, State, Props> {
 		}));
 
 		this.server.tool("getToken", {}, async () => ({
-			content: [{ type: "text", text: String(`User's token: ${this.props.auth.token}`) }],
+			content: [{ type: "text", text: String(`User's token: ${this.props?.auth.token}`) }],
 		}));
 	}
 }
@@ -75,7 +75,7 @@ app.route("/sse", new Hono().mount("/", (req, env, ctx) => {
 	ctx.props = {
 		auth: ctx.props.auth,
 	};
-	return MyMCP.mount("/sse").fetch(req, env, ctx);
+	return MyMCP.serveSSE("/sse").fetch(req, env, ctx);
 }));
 
 export default app;

@@ -157,5 +157,4 @@ mcp = FastApiMCP(
     ),
 )
 
-mcp.setup_server()
-mcp.mount()
+mcp.mount_http()

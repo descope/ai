@@ -34,12 +34,12 @@ auth_provider = DescopeProvider(
 # Create FastMCP server with the configured Descope auth provider
 mcp = FastMCP(name="Weather MCP Server", auth=auth_provider)
 
-# Create the app with the MCP path
-app = mcp.http_app(path="/mcp")
-
-@app.route("/", methods=["GET"])
+@mcp.custom_route("/", methods=["GET"])
 async def serve_index(request):
     return FileResponse(os.path.join(os.path.dirname(__file__), "index.html"))
+
+# Create the app with the MCP path
+app = mcp.http_app(path="/mcp")
 
 # Helper function for making NWS API requests
 async def make_nws_request(url: str) -> dict:

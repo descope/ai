@@ -5,7 +5,13 @@ description = "Internal MCP server for BigQuery with Descope identity, scopes, a
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "cryptography>=44.0.0",
+    "cryptography>=51.0.0",
     "descope-mcp>=0.1.0",
-    "fastmcp>=3.2.0",
+    "fastmcp>=3.4.12,<4",
+    "starlette>=1.10.0",
 ]
+
+[tool.uv]
+# descope-mcp 0.1.0 (latest) imports `mcp.server.FastMCP`, which mcp 2.x removed;
+# fastmcp 4 requires mcp 2.x, so stay on fastmcp 3.x until descope-mcp supports mcp 2.
+constraint-dependencies = ["mcp<2"]

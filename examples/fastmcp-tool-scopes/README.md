@@ -1,4 +1,4 @@
-# FastMCP 3 Server with Descope Auth & Tool-Level Scopes (Python)
+# FastMCP 4 Server with Descope Auth & Tool-Level Scopes (Python)
 
 ![Descope Banner](https://github.com/descope/.github/assets/32936811/d904d37e-e3fa-4331-9f10-2880bb708f64)
 
@@ -14,7 +14,7 @@ Two layers work together:
 1. **Authentication (server-wide):** the `DescopeProvider` is pointed at your
    Descope **MCP Server**'s `.well-known` URL. It discovers Descope's endpoints
    from there, validates every incoming request's JWT against Descope's JWKS,
-   and exposes the OAuth 2.1 discovery endpoints. In FastMCP 3, configuring an
+   and exposes the OAuth 2.1 discovery endpoints. Since FastMCP 3, configuring an
    auth provider rejects unauthenticated requests at the transport layer
    automatically — there is no separate `require_auth` flag anymore.
 2. **Authorization (per tool):** each tool declares the scope(s) it needs with
@@ -57,8 +57,8 @@ This example maps tools to scopes as follows:
 
 ## Requirements
 
-- Python 3.12+
-- FastMCP 3.4+
+- Python 3.12+ and [uv](https://docs.astral.sh/uv/)
+- FastMCP 4.2+
 - An [MCP Server](https://docs.descope.com/agentic-identity-hub/mcp-servers/settings)
   configured in Descope (with the scopes below) and its `.well-known` URL
 
@@ -128,8 +128,6 @@ PORT=8000
 ```bash
 uv sync
 ```
-
-(Or with pip: `pip install -r requirements.txt`.)
 
 ### 4. Run the server
 

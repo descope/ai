@@ -27,17 +27,10 @@ git clone https://github.com/descope/ai.git
 cd examples/fastapi-mcp-server
 ```
 
-### 2. Create and activate Python virtual environment
+### 2. Install the dependencies
+- First, install the Python packages with [uv](https://docs.astral.sh/uv/)
 ```bash
-python3 -m venv venv
-source venv/bin/activate  
-# or venv\Scripts\activate on Windows
-```
-
-### 3. Install the dependencies
-- First, install the python packages
-```bash
-pip install -r requirements.txt
+uv sync
 ```
 - For the image tools (OCR, and Scan-Barcode), you will also need to install some system libraries. If you are building your own API, and MCP server, you may skip this step
 ```bash
@@ -47,13 +40,13 @@ brew install tesseract zbar
 
 For Windows, Install Tesseract OCR, and ZBar for Windows. Ensure both binaries are added to your PATH.
 
-### 4. Set up environment variables
+### 3. Set up environment variables
 - Create a new `.env` file in the `fastapi-mcp-server` directory, (optionally, by copying the `.env.example`) file
 - Fill in the `DESCOPE_PROJECT_ID` variable. You can find your Descope Project ID in your [Project Settings Page](https://app.descope.com/settings/project)
 
-### 5. Start the server
+### 4. Start the server
 ```bash
-uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload
 ```
 The server should now be running at http://localhost:8000.
 
@@ -71,7 +64,7 @@ Add this configuration to your MCP tool config (e.g., in Cursor: Cmd/Ctrl + Shif
   "url": "http://localhost:8000/mcp"
 }
 ```
-**Note**: Due to some Cursor bugs, and since the current `fastapi-mcp` server supports only **SSE transport** (not streamable HTTP), sometimes, the authentication is not triggered. Instead, you can modify your configuration to use `mcp-remote` to bridge:
+**Note**: Due to some Cursor bugs, sometimes the authentication is not triggered. Instead, you can modify your configuration to use `mcp-remote` to bridge:
 
 ```json
 "image-tools-server": {

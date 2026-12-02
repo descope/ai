@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: astral-sh/setup-uv@v10
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: uvx ruff check . && uvx ruff format --check .
+
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - name: Typecheck and audit each example
+        run: |
+          for d in $(git ls-files 'examples/**/package.json' | xargs -n1 dirname); do
+            echo "::group::$d"
+            (cd "$d" && bun install --frozen-lockfile && bunx tsc --noEmit && bun audit) || exit 1
+            echo "::endgroup::"
+          done
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - name: Sync, audit and compile each example
+        run: |
+          for d in $(git ls-files 'examples/**/uv.lock' | xargs -n1 dirname); do
+            echo "::group::$d"
+            (cd "$d" && uv sync --locked && uv audit && uv run python -m compileall -q -x '\.venv' .) || exit 1
+            echo "::endgroup::"
+          done
+
+  go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/go-mcp-server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: examples/go-mcp-server/go.mod
+      - run: go build ./... && go vet ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  java:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/java-spring-mcp
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - run: mvn -B test

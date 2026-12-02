@@ -1,14 +1,15 @@
 package com.github.stantonk;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.server.McpServer;
 import io.modelcontextprotocol.server.McpServerFeatures;
 import io.modelcontextprotocol.server.McpSyncServer;
-import io.modelcontextprotocol.server.transport.HttpServletSseServerTransportProvider;
+import io.modelcontextprotocol.server.transport.HttpServletStreamableServerTransportProvider;
 import io.modelcontextprotocol.spec.McpSchema;
+import org.eclipse.jetty.ee11.servlet.FilterHolder;
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee11.servlet.ServletHolder;
 import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.servlet.ServletHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,6 +24,7 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -175,7 +177,8 @@ public class App {
             // Add CORS headers
             httpResponse.setHeader("Access-Control-Allow-Origin", "*");
             httpResponse.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-            httpResponse.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept, Origin, User-Agent");
+            httpResponse.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept, Origin, User-Agent, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID");
+            httpResponse.setHeader("Access-Control-Expose-Headers", "Mcp-Session-Id");
             httpResponse.setHeader("Access-Control-Max-Age", "86400");
             
             // Handle preflight OPTIONS requests
@@ -219,10 +222,10 @@ public class App {
     
     // MCP Servlet with simple authentication
     static class McpServlet extends HttpServlet {
-        private final HttpServletSseServerTransportProvider mcpTransport;
+        private final HttpServletStreamableServerTransportProvider mcpTransport;
         private final AuthenticationService authService;
         
-        public McpServlet(HttpServletSseServerTransportProvider mcpTransport) {
+        public McpServlet(HttpServletStreamableServerTransportProvider mcpTransport) {
             this.mcpTransport = mcpTransport;
             this.authService = new AuthenticationService();
         }
@@ -288,35 +291,36 @@ public class App {
                 return;
             }
             
+            String userId;
             try {
                 // Validate token and get user ID
-                String userId = authService.validateInboundToken(authHeader);
-                log.info("[{}] Token validation successful for user: {}", requestId, userId);
-                
-                // Set auth info for current thread
-                TokenUtils.setAuthInfo(authHeader, userId);
-                
-                try {
-                    // Forward to MCP transport
-                    mcpTransport.service(request, response);
-                    log.info("[{}] MCP request completed successfully", requestId);
-                } finally {
-                    // Always clear auth info after request
-                    TokenUtils.clearAuthInfo();
-                }
-                
+                userId = authService.validateInboundToken(authHeader);
             } catch (Exception e) {
                 log.error("[{}] Authentication error", requestId, e);
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType("application/json");
                 response.getWriter().write("{\"error\": \"Authentication failed: " + e.getMessage() + "\"}");
+                return;
             }
+            log.info("[{}] Token validation successful for user: {}", requestId, userId);
+
+            // Expose auth info to MCP tools through the transport context (see contextExtractor in main)
+            request.setAttribute(TokenUtils.AUTH_TOKEN_ATTRIBUTE, authHeader);
+            request.setAttribute(TokenUtils.USER_ID_ATTRIBUTE, userId);
+            mcpTransport.service(request, response);
+            log.info("[{}] MCP request completed", requestId);
         }
         
         @Override
         protected void doPost(HttpServletRequest request, HttpServletResponse response) 
                 throws ServletException, IOException {
-            // Handle POST requests the same way as GET for SSE
+            // POST and DELETE go through the same authentication as GET
+            doGet(request, response);
+        }
+
+        @Override
+        protected void doDelete(HttpServletRequest request, HttpServletResponse response)
+                throws ServletException, IOException {
             doGet(request, response);
         }
     }
@@ -328,37 +332,43 @@ public class App {
         log.info("Server will run on port 8080");
         System.out.println("Starting MCP Server...");
 
-        /**
-         * Note, HttpServletSseServerTransportProvider extends HttpServlet
-         */
-        HttpServletSseServerTransportProvider transportProvider =
-            new HttpServletSseServerTransportProvider(new ObjectMapper(), "/mcp/message");
+        // Streamable HTTP transport; the auth info validated by McpServlet is copied into the
+        // MCP transport context so tool handlers can read it from the exchange.
+        HttpServletStreamableServerTransportProvider transportProvider = HttpServletStreamableServerTransportProvider.builder()
+                .mcpEndpoint("/mcp")
+                .contextExtractor(request -> {
+                    Map<String, Object> metadata = new HashMap<>();
+                    for (String key : List.of(TokenUtils.AUTH_TOKEN_ATTRIBUTE, TokenUtils.USER_ID_ATTRIBUTE)) {
+                        Object value = request.getAttribute(key);
+                        if (value != null) {
+                            metadata.put(key, value);
+                        }
+                    }
+                    return McpTransportContext.create(metadata);
+                })
+                .build();
 
         // Create a server with custom configuration
         McpSyncServer syncServer = McpServer.sync(transportProvider)
-                .serverInfo("mcp-jetty-server", "0.8.1")
+                .serverInfo("mcp-jetty-server", "1.0.0")
                 .capabilities(McpSchema.ServerCapabilities.builder()
                         .resources(true, true)     // Enable resource support
                         .tools(true)               // Enable tool support
                         .prompts(true)             // Enable prompt support
-                        .logging()                 // Enable logging support
                         .build())
                 .build();
 
         log.info("Registering MCP tools...");
 
         // Register Google Calendar tools using outbound app pattern
-        McpServerFeatures.SyncToolSpecification upcomingEventsTool = new McpServerFeatures.SyncToolSpecification(
-                new McpSchema.Tool(
-                        "get_upcoming_events",
-                        "gets upcoming events from the primary calendar using outbound app token",
-                        new McpSchema.JsonSchema(
-                                "object",
-                                Map.of("max_results", Map.of("type", "number", "minimum", 1, "maximum", 50)),
-                                List.of(),
-                                false)
-                ),
-                (exchange, arguments) -> {
+        McpServerFeatures.SyncToolSpecification upcomingEventsTool = McpServerFeatures.SyncToolSpecification.builder()
+                .tool(McpSchema.Tool.builder("get_upcoming_events", Map.of(
+                                "type", "object",
+                                "properties", Map.of("max_results", Map.of("type", "number", "minimum", 1, "maximum", 50)),
+                                "additionalProperties", false))
+                        .description("gets upcoming events from the primary calendar using outbound app token")
+                        .build())
+                .callHandler((exchange, request) -> {
                     try {
                         // Scope definition
                         String[] requiredScopes = {"outbound.token.fetch"};
@@ -367,30 +377,29 @@ public class App {
                         TokenUtils.TokenValidationResult auth = TokenUtils.validateTokenAndGetUser(exchange, requiredScopes);
                         log.debug("Calendar read tool accessed by user: {}", auth.getUserId());
                         
-                        Integer maxResults = (Integer) arguments.getOrDefault("max_results", 10);
+                        int maxResults = ((Number) request.arguments().getOrDefault("max_results", 10)).intValue();
                         String result = googleCalendarService.getUpcomingEvents(auth.getInboundToken(), auth.getUserId(), maxResults);
-                        return new McpSchema.CallToolResult(List.of(new McpSchema.TextContent(result)), false);
+                        return McpSchema.CallToolResult.builder().addTextContent(result).build();
                     } catch (Exception e) {
                         log.error("Error getting upcoming events", e);
-                        return new McpSchema.CallToolResult(List.of(new McpSchema.TextContent("Error: " + e.getMessage())), false);
+                        return McpSchema.CallToolResult.builder().addTextContent("Error: " + e.getMessage()).isError(true).build();
                     }
-                }
-        );
+                })
+                .build();
         syncServer.addTool(upcomingEventsTool);
         log.info("Registered get_upcoming_events tool");
 
-        McpServerFeatures.SyncToolSpecification dateRangeEventsTool = new McpServerFeatures.SyncToolSpecification(
-                new McpSchema.Tool(
-                        "get_events_by_date_range",
-                        "gets events within a specific date range using outbound app token",
-                        new McpSchema.JsonSchema(
-                                "object",
-                                Map.of("start_date", Map.of("type", "string", "pattern", "^\\d{4}-\\d{2}-\\d{2}$"),
+        McpServerFeatures.SyncToolSpecification dateRangeEventsTool = McpServerFeatures.SyncToolSpecification.builder()
+                .tool(McpSchema.Tool.builder("get_events_by_date_range", Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "start_date", Map.of("type", "string", "pattern", "^\\d{4}-\\d{2}-\\d{2}$"),
                                         "end_date", Map.of("type", "string", "pattern", "^\\d{4}-\\d{2}-\\d{2}$")),
-                                List.of("start_date", "end_date"),
-                                false)
-                ),
-                (exchange, arguments) -> {
+                                "required", List.of("start_date", "end_date"),
+                                "additionalProperties", false))
+                        .description("gets events within a specific date range using outbound app token")
+                        .build())
+                .callHandler((exchange, request) -> {
                     try {
                         // Scope definition
                         String[] requiredScopes = {"outbound.token.fetch"};
@@ -399,30 +408,28 @@ public class App {
                         TokenUtils.TokenValidationResult auth = TokenUtils.validateTokenAndGetUser(exchange, requiredScopes);
                         log.debug("Calendar date range tool accessed by user: {}", auth.getUserId());
                         
-                        String startDate = (String) arguments.get("start_date");
-                        String endDate = (String) arguments.get("end_date");
+                        String startDate = (String) request.arguments().get("start_date");
+                        String endDate = (String) request.arguments().get("end_date");
                         String result = googleCalendarService.getEventsForDateRange(auth.getInboundToken(), auth.getUserId(), startDate, endDate);
-                        return new McpSchema.CallToolResult(List.of(new McpSchema.TextContent(result)), false);
+                        return McpSchema.CallToolResult.builder().addTextContent(result).build();
                     } catch (Exception e) {
                         log.error("Error getting events for date range", e);
-                        return new McpSchema.CallToolResult(List.of(new McpSchema.TextContent("Error: " + e.getMessage())), false);
+                        return McpSchema.CallToolResult.builder().addTextContent("Error: " + e.getMessage()).isError(true).build();
                     }
-                }
-        );
+                })
+                .build();
         syncServer.addTool(dateRangeEventsTool);
         log.info("Registered get_events_by_date_range tool");
 
-        McpServerFeatures.SyncToolSpecification searchEventsTool = new McpServerFeatures.SyncToolSpecification(
-                new McpSchema.Tool(
-                        "search_events",
-                        "searches for events with a specific query using outbound app token",
-                        new McpSchema.JsonSchema(
-                                "object",
-                                Map.of("query", Map.of("type", "string", "minLength", 1)),
-                                List.of("query"),
-                                false)
-                ),
-                (exchange, arguments) -> {
+        McpServerFeatures.SyncToolSpecification searchEventsTool = McpServerFeatures.SyncToolSpecification.builder()
+                .tool(McpSchema.Tool.builder("search_events", Map.of(
+                                "type", "object",
+                                "properties", Map.of("query", Map.of("type", "string", "minLength", 1)),
+                                "required", List.of("query"),
+                                "additionalProperties", false))
+                        .description("searches for events with a specific query using outbound app token")
+                        .build())
+                .callHandler((exchange, request) -> {
                     try {
                         // Scope definition
                         String[] requiredScopes = {"calendar:search"};
@@ -431,29 +438,27 @@ public class App {
                         TokenUtils.TokenValidationResult auth = TokenUtils.validateTokenAndGetUser(exchange, requiredScopes);
                         log.debug("Calendar search tool accessed by user: {}", auth.getUserId());
                         
-                        String query = (String) arguments.get("query");
+                        String query = (String) request.arguments().get("query");
                         String result = googleCalendarService.searchEvents(auth.getInboundToken(), auth.getUserId(), query);
-                        return new McpSchema.CallToolResult(List.of(new McpSchema.TextContent(result)), false);
+                        return McpSchema.CallToolResult.builder().addTextContent(result).build();
                     } catch (Exception e) {
                         log.error("Error searching events", e);
-                        return new McpSchema.CallToolResult(List.of(new McpSchema.TextContent("Error: " + e.getMessage())), false);
+                        return McpSchema.CallToolResult.builder().addTextContent("Error: " + e.getMessage()).isError(true).build();
                     }
-                }
-        );
+                })
+                .build();
         syncServer.addTool(searchEventsTool);
         log.info("Registered search_events tool");
 
-        McpServerFeatures.SyncToolSpecification createEventTool = new McpServerFeatures.SyncToolSpecification(
-                new McpSchema.Tool(
-                        "create_calendar_event",
-                        "creates a new calendar event using outbound app token",
-                        new McpSchema.JsonSchema(
-                                "object",
-                                Map.of("event_data", Map.of("type", "string", "description", "JSON string containing event details")),
-                                List.of("event_data"),
-                                false)
-                ),
-                (exchange, arguments) -> {
+        McpServerFeatures.SyncToolSpecification createEventTool = McpServerFeatures.SyncToolSpecification.builder()
+                .tool(McpSchema.Tool.builder("create_calendar_event", Map.of(
+                                "type", "object",
+                                "properties", Map.of("event_data", Map.of("type", "string", "description", "JSON string containing event details")),
+                                "required", List.of("event_data"),
+                                "additionalProperties", false))
+                        .description("creates a new calendar event using outbound app token")
+                        .build())
+                .callHandler((exchange, request) -> {
                     try {
                         // Scope definition
                         String[] requiredScopes = {"outbound.token.fetch"};
@@ -462,34 +467,28 @@ public class App {
                         TokenUtils.TokenValidationResult auth = TokenUtils.validateTokenAndGetUser(exchange, requiredScopes);
                         log.debug("Calendar create event tool accessed by user: {}", auth.getUserId());
                         
-                        String eventData = (String) arguments.get("event_data");
+                        String eventData = (String) request.arguments().get("event_data");
                         String result = googleCalendarService.createEvent(auth.getInboundToken(), auth.getUserId(), eventData);
-                        return new McpSchema.CallToolResult(List.of(new McpSchema.TextContent(result)), false);
+                        return McpSchema.CallToolResult.builder().addTextContent(result).build();
                     } catch (Exception e) {
                         log.error("Error creating event", e);
-                        return new McpSchema.CallToolResult(List.of(new McpSchema.TextContent("Error: " + e.getMessage())), false);
+                        return McpSchema.CallToolResult.builder().addTextContent("Error: " + e.getMessage()).isError(true).build();
                     }
-                }
-        );
+                })
+                .build();
         syncServer.addTool(createEventTool);
         log.info("Registered create_calendar_event tool");
-
-        // Send logging notifications
-        syncServer.loggingNotification(McpSchema.LoggingMessageNotification.builder()
-                .level(McpSchema.LoggingLevel.INFO)
-                .logger("mcp-server")
-                .data("Server initialized and ready to handle connections")
-                .build());
 
         log.info("MCP Server info: {}", syncServer.getServerInfo());
         log.info("Setting up Jetty server with authentication middleware...");
 
-                // Set up Jetty with a context handler
+        // Set up Jetty with a context handler
         ServletContextHandler contextHandler = new ServletContextHandler(ServletContextHandler.SESSIONS);
         contextHandler.setContextPath("/");
         
         // Add CORS filter
-        org.eclipse.jetty.servlet.FilterHolder corsFilter = new org.eclipse.jetty.servlet.FilterHolder(new CorsFilter());
+        FilterHolder corsFilter = new FilterHolder(new CorsFilter());
+        corsFilter.setAsyncSupported(true);
         contextHandler.addFilter(corsFilter, "/*", java.util.EnumSet.of(jakarta.servlet.DispatcherType.REQUEST));
         log.info("Added CORS filter for all endpoints");
 
@@ -510,8 +509,9 @@ public class App {
         
         // Add the MCP transport provider as a servlet
         ServletHolder servletHolder = new ServletHolder(new McpServlet(transportProvider));
+        servletHolder.setAsyncSupported(true);
         contextHandler.addServlet(servletHolder, "/*");
-        log.info("Added MCP transport provider at /*");
+        log.info("Added MCP transport provider at /mcp");
 
         // Start Jetty on port 8080
         Server server = new Server(8080);

@@ -1,10 +1,10 @@
-from typing import Optional, List
 import jwt
-from jwt import PyJWKClient
-from fastapi import Depends
-from fastapi.security import SecurityScopes, HTTPAuthorizationCredentials, HTTPBearer
 from app.auth.auth_config import get_settings
 from app.auth.exceptions import UnauthenticatedException, UnauthorizedException
+from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, SecurityScopes
+from jwt import PyJWKClient
+
 
 class TokenVerifier:
     def __init__(self):
@@ -15,11 +15,11 @@ class TokenVerifier:
     async def __call__(
         self,
         security_scopes: SecurityScopes,
-        token: Optional[HTTPAuthorizationCredentials] = Depends(HTTPBearer(auto_error=False))
+        token: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
     ):
         if token is None:
             raise UnauthenticatedException
-        
+
         token = token.credentials
 
         key = self._get_signing_key(token)
@@ -28,13 +28,13 @@ class TokenVerifier:
         if security_scopes.scopes:
             self._enforce_scopes(payload, security_scopes.scopes)
         return payload
-    
+
     def _get_signing_key(self, token: str):
         try:
             return self.jwks_client.get_signing_key_from_jwt(token).key
         except Exception as e:
-            raise UnauthorizedException(f"Failed to fetch signing key: {str(e)}")
-        
+            raise UnauthorizedException(f"Failed to fetch signing key: {str(e)}") from e
+
     def _decode_token(self, token: str, key):
         try:
             return jwt.decode(
@@ -42,18 +42,16 @@ class TokenVerifier:
                 key,
                 algorithms=self.allowed_algorithms,
                 issuer=self.config.issuer_candidates,
-                audience=self.config.audience
+                audience=self.config.audience,
             )
         except Exception as e:
-            raise UnauthorizedException(f"Token decoding failed: {str(e)}")
-        
-    def _enforce_scopes(self, payload: dict, required_scopes: List[str]):
+            raise UnauthorizedException(f"Token decoding failed: {str(e)}") from e
+
+    def _enforce_scopes(self, payload: dict, required_scopes: list[str]):
         scope_claim = payload.get("scope")
         if scope_claim is None:
             raise UnauthorizedException('Missing required claim: "scope"')
         scopes = scope_claim.split() if isinstance(scope_claim, str) else scope_claim
         missing = [scope for scope in required_scopes if scope not in scopes]
         if missing:
-            raise UnauthorizedException(
-                f'Missing required scopes: {", ".join(missing)}'
-            )
+            raise UnauthorizedException(f"Missing required scopes: {', '.join(missing)}")

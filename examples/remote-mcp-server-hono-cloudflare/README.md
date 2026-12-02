@@ -13,7 +13,7 @@ You can connect to the server using the [Cloudflare Playground](https://playgrou
 Before you begin, ensure you have:
 
 - A [Descope](https://www.descope.com/) account and project
-- Node.js version `18.x` or higher
+- [Bun](https://bun.sh/) version `1.x` or higher
 - A Cloudflare account (for deployment)
 
 ## Develop locally
@@ -36,14 +36,14 @@ SERVER_URL="http://localhost:8787"
 3. Clone and set up the repository:
 ```bash
 # clone the repository
-git clone git@github.com:cloudflare/ai.git
+git clone https://github.com/descope/ai.git
 
 # install dependencies
-cd ai
-npm install
+cd ai/examples/remote-mcp-server-hono-cloudflare
+bun install
 
 # run locally
-npx nx dev mcp-server-delegated-auth-descope
+bun run dev
 ```
 
 You should be able to open [`http://localhost:8787/`](http://localhost:8787/) in your browser
@@ -52,7 +52,7 @@ You should be able to open [`http://localhost:8787/`](http://localhost:8787/) in
 
 To explore your new MCP api, you can use the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector).
 
-1. Start it with `npx @modelcontextprotocol/inspector`
+1. Start it with `bunx @modelcontextprotocol/inspector`
 2. [Within the inspector](http://localhost:5173), switch the Transport Type to `SSE` and enter `http://localhost:8787/sse` as the URL of the MCP server to connect to.
 3. Add a bearer token and click "Connect"
 4. Click "List Tools"
@@ -71,16 +71,16 @@ TODO: We need to support arbitrary headers to the `mcp-remote` proxy
 1. Set up your secrets in Cloudflare:
 ```bash
 # Set Descope credentials as secrets
-wrangler secret put DESCOPE_PROJECT_ID
-wrangler secret put DESCOPE_MANAGEMENT_KEY
+bunx wrangler secret put DESCOPE_PROJECT_ID
+bunx wrangler secret put DESCOPE_MANAGEMENT_KEY
 
 # Set your server URL as a secret
-wrangler secret put SERVER_URL
+bunx wrangler secret put SERVER_URL
 ```
 
 2. Deploy the worker:
 ```bash
-npm run deploy
+bun run deploy
 ```
 
 ## Call your newly deployed remote MCP server from a remote MCP client
@@ -88,7 +88,7 @@ npm run deploy
 Just like you did above in "Develop locally", run the MCP inspector:
 
 ```bash
-npx @modelcontextprotocol/inspector@latest
+bunx @modelcontextprotocol/inspector@latest
 ```
 
 Then enter the `workers.dev` URL (ex: `worker-name.account-name.workers.dev/sse`) of your Worker in the inspector as the URL of the MCP server to connect to, and click "Connect".
@@ -105,7 +105,7 @@ Should anything go wrong it can be helpful to restart Claude, or to try connecti
 MCP server on the command line with the following command.
 
 ```bash
-npx mcp-remote http://localhost:8787/sse
+bunx mcp-remote http://localhost:8787/sse
 ```
 
 In some rare cases it may help to clear the files added to `~/.mcp-auth`

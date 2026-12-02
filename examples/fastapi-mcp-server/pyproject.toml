@@ -1,0 +1,23 @@
+[project]
+name = "fastapi-mcp-server"
+version = "0.1.0"
+description = "FastAPI MCP server with Descope authentication"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.165.0",
+  "fastapi-mcp>=0.4.0",
+  "httpx>=0.29.0",
+  "pillow>=13.0.0",
+  "pydantic>=2.14.4",
+  "pydantic-settings>=2.16.3",
+  "pyjwt[crypto]>=2.15.1",
+  "pytesseract>=0.3.13",
+  "pyzbar>=0.1.9",
+  "requests>=2.34.2",
+  "uvicorn>=0.55.0",
+]
+
+[tool.uv]
+package = false
+# fastapi-mcp 0.4.0 (latest) is not compatible with mcp 2.x
+constraint-dependencies = ["mcp<2"]

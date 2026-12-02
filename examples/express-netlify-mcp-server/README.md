@@ -37,23 +37,23 @@ You can clone this entire examples repo to explore this and other examples, and 
 git clone https://github.com/descope/ai.git
 
 # 2. Move into the project directory for this example
-cd examples/express-netlify-mcp-server
+cd ai/examples/express-netlify-mcp-server
 
-#3. Add the environment variables in a `.env` file
+# 3. Add the environment variables in a `.env` file
 
 DESCOPE_PROJECT_ID=      # Your Descope project ID
 DESCOPE_MANAGEMENT_KEY=  # Your Descope management key
 SERVER_URL=             # The URL where your server is hosted
 DESCOPE_BASE_URL=       # Your Descope Base URL
 
-# 3. Install the Netlify CLI to let you locally serve your site using Netlify's features
-npm i -g netlify-cli
+# 4. Install dependencies
+bun install
 
-# 4. Serve your site using Netlify Dev to get local serverless functions
-netlify dev
+# 5. Serve your site using Netlify Dev (runs the Netlify CLI through bunx) to get local serverless functions
+bun dev
 
-# 5. While the site is running locally, open a separate terminal tab to run the MCP inspector or client you desire
-npx @modelcontextprotocol/inspector npx mcp-remote@next http://localhost:8888/mcp
+# 6. While the site is running locally, open a separate terminal tab to run the MCP inspector or client you desire
+bunx @modelcontextprotocol/inspector bunx mcp-remote@next http://localhost:8888/mcp
 
 ```
 
@@ -94,5 +94,3 @@ Importantly, because of how Express handles mapping routes, ensure you set the `
   status = 200
   force = true
 ```
-
-

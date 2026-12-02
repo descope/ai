@@ -34,8 +34,13 @@ In order to use the repo locally:
 
 1. Fork / Clone this repository
 2. Navigate to the pertinent example directory
-3. Run `pnpm i`
-4. Use the available scripts in the root level `package.json`. e.g. `pnpm run <test/lint/build>`
+3. Install dependencies: `bun install` for JavaScript/TypeScript examples, `uv sync` for Python examples
+4. Use the scripts in the example's `package.json` (e.g. `bun run build`) or `uv run` for Python
+
+Linting and formatting are configured at the repository root:
+
+- JavaScript/TypeScript: [Biome](https://biomejs.dev) via `bun install && bun run lint` (`bun run format` to fix)
+- Python: [Ruff](https://docs.astral.sh/ruff) via `uvx ruff check . && uvx ruff format --check .`
 
 You can find README and examples in each package.
 

@@ -1,26 +1,24 @@
-from fastapi import FastAPI, Depends, Security, HTTPException
-from fastapi.responses import JSONResponse
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, HttpUrl
-from httpx import AsyncClient, RequestError
-from typing import List
-from PIL import Image
-import pytesseract
-from io import BytesIO
-import requests
-from pyzbar.pyzbar import decode as decode_barcode
 import urllib.request
+from io import BytesIO
 
+import pytesseract
+import requests
 from app.auth.auth import TokenVerifier
 from app.auth.auth_config import get_settings
-
-from fastapi_mcp import FastApiMCP, AuthConfig
+from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi_mcp import AuthConfig, FastApiMCP
+from httpx import AsyncClient, RequestError
+from PIL import Image
+from pydantic import BaseModel, HttpUrl
+from pyzbar.pyzbar import decode as decode_barcode
 
 # We use PyJWKClient, which internally uses Python's built-in urllib.request, which sends requests
 # without a standard User-Agent header (e.g., it sends "Python-urllib/3.x").
 # Some CDNs or API gateways (like the one serving Descope's JWKS) may block such requests as they resemble bot traffic or security scanners.
 opener = urllib.request.build_opener()
-opener.addheaders = [('User-agent', 'Mozilla/5.0 (DescopeFastAPISampleApp)')]
+opener.addheaders = [("User-agent", "Mozilla/5.0 (DescopeFastAPISampleApp)")]
 urllib.request.install_opener(opener)
 
 
@@ -35,6 +33,7 @@ app.add_middleware(
     allow_methods=["*"],  # Allows all methods
     allow_headers=["*"],  # Allows all headers
 )
+
 
 class OCRRequest(BaseModel):
     image_url: HttpUrl  # Ensures it's a valid URL
@@ -54,12 +53,12 @@ async def perform_ocr(request: OCRRequest, auth_result: str = Security(auth)):
     JSONResponse
         A JSON object containing the extracted text or an error message.
     """
-    
+
     try:
         response = requests.get(str(request.image_url), timeout=5)
         response.raise_for_status()
     except requests.RequestException as e:
-        raise HTTPException(status_code=400, detail=f"Failed to fetch image: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Failed to fetch image: {str(e)}") from e
 
     if not response.headers.get("Content-Type", "").startswith("image/"):
         raise HTTPException(status_code=400, detail="Provided URL does not point to an image.")
@@ -72,11 +71,12 @@ async def perform_ocr(request: OCRRequest, auth_result: str = Security(auth)):
         raise  # Re-raise validation errors
     except Exception as e:
         # Catch-all for OCR or image errors
-        raise HTTPException(status_code=500, detail=f"OCR failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"OCR failed: {str(e)}") from e
 
 
 class BarcodeRequest(BaseModel):
     barcode_url: HttpUrl
+
 
 @app.post("/scan-barcode", operation_id="scan-barcode")
 async def scan_barcode(request: BarcodeRequest, auth_result: str = Security(auth)):
@@ -94,7 +94,7 @@ async def scan_barcode(request: BarcodeRequest, auth_result: str = Security(auth
         # Fetch the image from URL
         async with AsyncClient(timeout=5.0) as client:
             response = await client.get(str(request.barcode_url))
-        
+
         if response.status_code != 200:
             raise HTTPException(status_code=400, detail="Failed to fetch image from URL")
 
@@ -102,7 +102,9 @@ async def scan_barcode(request: BarcodeRequest, auth_result: str = Security(auth
         try:
             image = Image.open(BytesIO(response.content)).convert("RGB")
         except Exception:
-            raise HTTPException(status_code=400, detail="Provided URL is not a valid image")
+            raise HTTPException(
+                status_code=400, detail="Provided URL is not a valid image"
+            ) from None
 
         # Attempt barcode decoding
         decoded = decode_barcode(image)
@@ -112,19 +114,18 @@ async def scan_barcode(request: BarcodeRequest, auth_result: str = Security(auth
         # Return results
         results = []
         for item in decoded:
-            results.append({
-                "type": item.type,
-                "data": item.data.decode("utf-8"),
-                "bounds": item.rect
-            })
+            results.append(
+                {"type": item.type, "data": item.data.decode("utf-8"), "bounds": item.rect}
+            )
 
         return {"success": True, "barcodes": results}
 
     except RequestError as e:
-        raise HTTPException(status_code=400, detail=f"HTTP error: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"HTTP error: {str(e)}") from e
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Unexpected error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Unexpected error: {str(e)}") from e
+
 
 mcp = FastApiMCP(
     app,
@@ -133,8 +134,12 @@ mcp = FastApiMCP(
     auth_config=AuthConfig(
         custom_oauth_metadata={
             "issuer": HttpUrl(f"{config.descope_api_base_url}/v1/apps/{config.descope_project_id}"),
-            "jwks_uri": HttpUrl(f"{config.descope_api_base_url}/{config.descope_project_id}/.well-known/jwks.json"),
-            "authorization_endpoint": HttpUrl(f"{config.descope_api_base_url}/oauth2/v1/apps/authorize"),
+            "jwks_uri": HttpUrl(
+                f"{config.descope_api_base_url}/{config.descope_project_id}/.well-known/jwks.json"
+            ),
+            "authorization_endpoint": HttpUrl(
+                f"{config.descope_api_base_url}/oauth2/v1/apps/authorize"
+            ),
             "response_types_supported": ["code"],
             "subject_types_supported": ["public"],
             "id_token_signing_alg_values_supported": ["RS256"],
@@ -143,19 +148,30 @@ mcp = FastApiMCP(
             "userinfo_endpoint": HttpUrl(f"{config.descope_api_base_url}/oauth2/v1/apps/userinfo"),
             "scopes_supported": ["openid"],
             "claims_supported": [
-                "iss", "aud", "iat", "exp", "sub", "name", "email",
-                "email_verified", "phone_number", "phone_number_verified",
-                "picture", "family_name", "given_name"
+                "iss",
+                "aud",
+                "iat",
+                "exp",
+                "sub",
+                "name",
+                "email",
+                "email_verified",
+                "phone_number",
+                "phone_number_verified",
+                "picture",
+                "family_name",
+                "given_name",
             ],
             "revocation_endpoint": HttpUrl(f"{config.descope_api_base_url}/oauth2/v1/apps/revoke"),
-            "registration_endpoint": HttpUrl(f"{config.descope_api_base_url}/v1/mgmt/inboundapp/app/{config.descope_project_id}/register"),
+            "registration_endpoint": HttpUrl(
+                f"{config.descope_api_base_url}/v1/mgmt/inboundapp/app/{config.descope_project_id}/register"
+            ),
             "grant_types_supported": ["authorization_code", "refresh_token"],
             "token_endpoint_auth_methods_supported": ["client_secret_post"],
-            "end_session_endpoint": HttpUrl(f"{config.descope_api_base_url}/oauth2/v1/apps/logout")
+            "end_session_endpoint": HttpUrl(f"{config.descope_api_base_url}/oauth2/v1/apps/logout"),
         },
         dependencies=[Depends(auth)],
     ),
 )
 
-mcp.setup_server()
-mcp.mount()
+mcp.mount_http()

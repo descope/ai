@@ -1,26 +1,28 @@
 {
-	"name": "remote-mcp-server-descope-auth",
-	"version": "0.0.0",
-	"private": true,
-	"scripts": {
-		"deploy": "wrangler deploy",
-		"dev": "wrangler dev",
-		"format": "biome format --write",
-		"lint:fix": "biome lint --fix",
-		"start": "wrangler dev",
-		"cf-typegen": "wrangler types"
-	},
-	"devDependencies": {
-		"marked": "^15.0.7",
-		"typescript": "^5.5.2",
-		"workers-mcp": "^0.1.0-3",
-		"wrangler": "^4.2.0"
-	},
-	"dependencies": {
-		"@modelcontextprotocol/sdk": "^1.7.0",
-		"agents": "^0.3.10",
-		"hono": "^4.7.4",
-		"jose": "^6.0.10",
-		"zod": "^3.24.2"
-	}
+  "name": "remote-mcp-server-descope-auth",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "start": "wrangler dev",
+    "cf-typegen": "wrangler types --env-file .dev.vars.template"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.170.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "^0.34.1",
+    "hono": "^4.13.23",
+    "jose": "^6.2.19",
+    "marked": "^18.4.0",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  }
 }

@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { z } from 'zod';
 import dotenv from 'dotenv';
+import { z } from 'zod';
+
 dotenv.config();
 
 const APP_ID = process.env.NUTRIONIX_APP_ID!;
@@ -26,7 +27,11 @@ interface NutritionixExercise {
   benefits: string;
 }
 
-async function makeNutritionixRequest<T>(url: string, query: string, key: string): Promise<T[] | undefined> {
+async function makeNutritionixRequest<T>(
+  url: string,
+  query: string,
+  key: string,
+): Promise<T[] | undefined> {
   try {
     const response = await fetch(url, {
       method: 'POST',
@@ -84,11 +89,14 @@ export const createServer = () => {
   });
 
   // Register nutrition tool
-  server.tool(
+  server.registerTool(
     'get-nutrition',
-    'Get nutritional information about any meal, like calories, protein, carbohydrate and fat content.',
     {
-      query: z.string().describe('Description of food/meal'),
+      description:
+        'Get nutritional information about any meal, like calories, protein, carbohydrate and fat content.',
+      inputSchema: {
+        query: z.string().describe('Description of food/meal'),
+      },
     },
     async ({ query }) => {
       const nutritionalInfo: NutritionixFood[] | undefined =
@@ -127,15 +135,18 @@ export const createServer = () => {
           },
         ],
       };
-    }
+    },
   );
 
   // Register exercise tool
-  server.tool(
+  server.registerTool(
     'get-exercise',
-    'Get the approximate calories burnt performing an exercise/workout for a certain duration of time.',
     {
-      query: z.string().describe('Description of the exercise/workout.'),
+      description:
+        'Get the approximate calories burnt performing an exercise/workout for a certain duration of time.',
+      inputSchema: {
+        query: z.string().describe('Description of the exercise/workout.'),
+      },
     },
     async ({ query }) => {
       const exerciseInfo: NutritionixExercise[] | undefined =
@@ -174,7 +185,7 @@ export const createServer = () => {
           },
         ],
       };
-    }
+    },
   );
   return { server };
 };

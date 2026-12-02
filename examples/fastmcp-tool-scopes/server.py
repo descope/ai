@@ -1,4 +1,4 @@
-"""FastMCP 3 server demonstrating Descope auth with tool-level scopes.
+"""FastMCP 4 server demonstrating Descope auth with tool-level scopes.
 
 Authentication is enforced at the transport layer by the DescopeProvider:
 every request to the MCP endpoint must carry a valid Descope-issued JWT.

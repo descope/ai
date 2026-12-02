@@ -1,6 +1,7 @@
 package com.github.stantonk;
 
 import com.descope.exception.DescopeException;
+import io.modelcontextprotocol.server.McpSyncServerExchange;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,48 +11,23 @@ import org.slf4j.LoggerFactory;
 public class TokenUtils {
     private static final Logger log = LoggerFactory.getLogger(TokenUtils.class);
     private static final AuthenticationService authService = new AuthenticationService();
-    
-    // Inheritable thread-local storage for current request's auth info
-    // This allows child threads (like MCP tool execution threads) to inherit auth info
-    private static final InheritableThreadLocal<String> currentAuthToken = new InheritableThreadLocal<>();
-    private static final InheritableThreadLocal<String> currentUserId = new InheritableThreadLocal<>();
 
-    /**
-     * Set authentication info for current thread (called by servlet)
-     */
-    public static void setAuthInfo(String authToken, String userId) {
-        currentAuthToken.set(authToken);
-        currentUserId.set(userId);
-        log.debug("Set auth info for user: {} on thread: {}", userId, Thread.currentThread().getName());
-    }
-
-    /**
-     * Clear authentication info for current thread
-     */
-    public static void clearAuthInfo() {
-        currentAuthToken.set(null);
-        currentUserId.set(null);
-        log.debug("Cleared auth info on thread: {}", Thread.currentThread().getName());
-    }
+    // Request attributes set by App.McpServlet and copied into the MCP transport context
+    public static final String AUTH_TOKEN_ATTRIBUTE = "descope.authToken";
+    public static final String USER_ID_ATTRIBUTE = "descope.userId";
 
     /**
      * Validate token and get user ID with required scopes
      * 
-     * @param exchange The MCP exchange (not used, but kept for compatibility)
+     * @param exchange The MCP exchange carrying the authenticated request's transport context
      * @param requiredScopes The scopes required for the operation
      * @return TokenValidationResult containing both the inbound token and user ID
      * @throws RuntimeException if token validation fails
      */
-    public static TokenValidationResult validateTokenAndGetUser(Object exchange, String[] requiredScopes) {
+    public static TokenValidationResult validateTokenAndGetUser(McpSyncServerExchange exchange, String[] requiredScopes) {
         try {
-            // Get auth info from thread-local storage
-            String authToken = currentAuthToken.get();
-            String userId = currentUserId.get();
-            
-            log.debug("Attempting to get auth info on thread: {} - Token: {}, UserId: {}", 
-                     Thread.currentThread().getName(), 
-                     authToken != null ? "present" : "null", 
-                     userId != null ? userId : "null");
+            String authToken = (String) exchange.transportContext().get(AUTH_TOKEN_ATTRIBUTE);
+            String userId = (String) exchange.transportContext().get(USER_ID_ATTRIBUTE);
             
             if (authToken == null || userId == null) {
                 throw new RuntimeException("No authentication info found. User must be authenticated first.");

@@ -1,5 +1,5 @@
-import { MiddlewareHandler } from "hono";
-import { MethodNotAllowedError } from "../errors";
+import type { MiddlewareHandler } from 'hono';
+import { MethodNotAllowedError } from '../errors';
 
 /**
  * Middleware to handle unsupported HTTP methods with a 405 Method Not Allowed response.
@@ -15,11 +15,9 @@ export function allowedMethods(allowedMethods: string[]): MiddlewareHandler {
       return;
     }
 
-    const error = new MethodNotAllowedError(
-      `Method "${c.req.method}" is not allowed`,
-    );
-    
-    c.header("Allow", allowedMethods.join(", "));
+    const error = new MethodNotAllowedError(`Method "${c.req.method}" is not allowed`);
+
+    c.header('Allow', allowedMethods.join(', '));
     return c.json(error.toResponseObject(), 405);
   };
 }

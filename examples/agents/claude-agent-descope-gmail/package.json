@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "tsx src/cli-agent.ts"
+    "start": "bun src/cli-agent.ts"
   },
   "repository": {
     "type": "git",
@@ -20,17 +20,15 @@
   },
   "homepage": "https://github.com/kashvipahuja-dev/claude-agent-descope-gmail#readme",
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.2.7",
-    "@anthropic-ai/sdk": "^0.71.2",
-    "@descope/node-sdk": "^1.9.1",
-    "@modelcontextprotocol/sdk": "^1.27.1",
-    "dotenv": "^17.2.3",
-    "express": "^5.2.1"
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@descope/node-sdk": "^2.22.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
-    "@types/node": "^25.0.9",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }

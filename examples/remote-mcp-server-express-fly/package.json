@@ -6,10 +6,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc && shx chmod +x build/*.js",
-    "watch": "tsc --watch",
-    "start": "node build/index.js",
-    "dev": "concurrently \"npm run watch\" \"nodemon --watch build build/index.js\""
+    "build": "tsc",
+    "start": "bun build/index.js",
+    "dev": "bun --watch src/index.ts"
   },
   "files": [
     "build"
@@ -18,22 +17,21 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@descope/mcp-express": "^1.0.3",
-    "@descope/node-sdk": "^1.6.13",
-    "@modelcontextprotocol/sdk": "^1.24.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "node-fetch": "^3.3.2",
-    "zod": "^3.24.2"
+    "@descope/mcp-express": "^1.6.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.17",
-    "@types/express": "^5.0.0",
-    "@types/node": "^22.10.10",
-    "concurrently": "^8.2.2",
-    "nodemon": "^3.1.9",
-    "shx": "^0.3.4",
-    "typescript": "^5.7.3"
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "qs": "^6.16.2",
+    "zod": "^4.6.7"
   }
 }

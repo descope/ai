@@ -20,12 +20,12 @@ Wrap your application with the `DescopeProvider` component:
 
 ```jsx
 // src/index.jsx or src/index.tsx
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { AuthProvider } from '@descope/react-sdk'
-import App from './App'
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { AuthProvider } from '@descope/react-sdk';
+import App from './App';
 
-const root = ReactDOM.createRoot(document.getElementById('root'))
+const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
     <AuthProvider
@@ -37,7 +37,7 @@ root.render(
       <App />
     </AuthProvider>
   </React.StrictMode>,
-)
+);
 ```
 
 ### 2. Add Authentication Component
@@ -46,44 +46,39 @@ Use the Descope Flow component to render a hosted authentication form:
 
 ```jsx
 // src/components/Login.jsx
-import React from 'react'
-import { Descope, useSession } from '@descope/react-sdk'
-import { useNavigate } from 'react-router-dom'
+import React from 'react';
+import { Descope, useSession } from '@descope/react-sdk';
+import { useNavigate } from 'react-router-dom';
 
 function Login() {
-  const { isAuthenticated } = useSession()
-  const navigate = useNavigate()
+  const { isAuthenticated } = useSession();
+  const navigate = useNavigate();
 
   // Redirect to dashboard if already authenticated
   React.useEffect(() => {
     if (isAuthenticated) {
-      navigate('/dashboard')
+      navigate('/dashboard');
     }
-  }, [isAuthenticated, navigate])
+  }, [isAuthenticated, navigate]);
 
   const onSuccess = (e) => {
-    console.log('User authenticated:', e.detail.user)
-    navigate('/dashboard')
-  }
+    console.log('User authenticated:', e.detail.user);
+    navigate('/dashboard');
+  };
 
   const onError = (e) => {
-    console.error('Authentication error:', e)
-  }
+    console.error('Authentication error:', e);
+  };
 
   return (
     <div className="login-container">
       <h1>Sign In</h1>
-      <Descope
-        flowId="sign-up-or-in"
-        onSuccess={onSuccess}
-        onError={onError}
-        theme="light"
-      />
+      <Descope flowId="sign-up-or-in" onSuccess={onSuccess} onError={onError} theme="light" />
     </div>
-  )
+  );
 }
 
-export default Login
+export default Login;
 ```
 
 ## Configuration Options
@@ -113,7 +108,7 @@ When configuring the `AuthProvider`, you can use the following options:
   debug={false}
 >
   <App />
-</AuthProvider>
+</AuthProvider>;
 ```
 
 ## Authentication Components
@@ -123,7 +118,7 @@ When configuring the `AuthProvider`, you can use the following options:
 The `Descope` component renders a full-featured authentication UI:
 
 ```jsx
-import { Descope } from '@descope/react-sdk'
+import { Descope } from '@descope/react-sdk';
 
 function AuthenticationForm() {
   return (
@@ -152,7 +147,7 @@ function AuthenticationForm() {
       onError={(e) => console.error('Error', e)}
       onReady={() => console.log('Flow component is ready')}
     />
-  )
+  );
 }
 ```
 
@@ -163,24 +158,24 @@ function AuthenticationForm() {
 The `useSession` hook provides access to the authentication session state:
 
 ```jsx
-import { useSession } from '@descope/react-sdk'
+import { useSession } from '@descope/react-sdk';
 
 function Dashboard() {
-  const { isAuthenticated, isSessionLoading, sessionToken } = useSession()
+  const { isAuthenticated, isSessionLoading, sessionToken } = useSession();
 
   if (isSessionLoading) {
-    return <div>Loading...</div>
+    return <div>Loading...</div>;
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" />
+    return <Navigate to="/login" />;
   }
 
   return (
     <div>
       <h1>Welcome to Dashboard</h1>
     </div>
-  )
+  );
 }
 ```
 
@@ -189,13 +184,13 @@ function Dashboard() {
 The `useUser` hook provides access to the authenticated user information:
 
 ```jsx
-import { useUser } from '@descope/react-sdk'
+import { useUser } from '@descope/react-sdk';
 
 function Profile() {
-  const { user, isUserLoading } = useUser()
+  const { user, isUserLoading } = useUser();
 
   if (isUserLoading) {
-    return <div>Loading...</div>
+    return <div>Loading...</div>;
   }
 
   return (
@@ -203,7 +198,7 @@ function Profile() {
       <h1>Welcome, {user?.name}</h1>
       <p>Email: {user?.email}</p>
     </div>
-  )
+  );
 }
 ```
 
@@ -212,18 +207,18 @@ function Profile() {
 The `useDescope` hook provides access to the Descope SDK instance:
 
 ```jsx
-import { useDescope } from '@descope/react-sdk'
+import { useDescope } from '@descope/react-sdk';
 
 function LogoutButton() {
-  const sdk = useDescope()
-  const navigate = useNavigate()
+  const sdk = useDescope();
+  const navigate = useNavigate();
 
   const handleLogout = async () => {
-    await sdk.logout()
-    navigate('/login')
-  }
+    await sdk.logout();
+    navigate('/login');
+  };
 
-  return <button onClick={handleLogout}>Logout</button>
+  return <button onClick={handleLogout}>Logout</button>;
 }
 ```
 
@@ -233,37 +228,37 @@ Create a wrapper component to protect authenticated routes:
 
 ```jsx
 // src/components/ProtectedRoute.jsx
-import React from 'react'
-import { Navigate, Outlet } from 'react-router-dom'
-import { useSession } from '@descope/react-sdk'
+import React from 'react';
+import { Navigate, Outlet } from 'react-router-dom';
+import { useSession } from '@descope/react-sdk';
 
 function ProtectedRoute() {
-  const { isAuthenticated, isSessionLoading } = useSession()
+  const { isAuthenticated, isSessionLoading } = useSession();
 
   if (isSessionLoading) {
-    return <div>Loading...</div>
+    return <div>Loading...</div>;
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" />
+    return <Navigate to="/login" />;
   }
 
-  return <Outlet />
+  return <Outlet />;
 }
 
-export default ProtectedRoute
+export default ProtectedRoute;
 ```
 
 Then use it in your router configuration:
 
 ```jsx
 // src/App.jsx
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Home from './components/Home'
-import Login from './components/Login'
-import Dashboard from './components/Dashboard'
-import Profile from './components/Profile'
-import ProtectedRoute from './components/ProtectedRoute'
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Home from './components/Home';
+import Login from './components/Login';
+import Dashboard from './components/Dashboard';
+import Profile from './components/Profile';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   return (
@@ -279,10 +274,10 @@ function App() {
         </Route>
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;
 ```
 
 ## FedCM (Federated Credential Management)
@@ -291,19 +286,19 @@ Implement FedCM for passwordless authentication with Chrome's native UI:
 
 ```jsx
 // src/components/FedCMLogin.jsx
-import React, { useState, useEffect } from 'react'
-import { useDescope } from '@descope/react-sdk'
-import { useNavigate } from 'react-router-dom'
+import React, { useState, useEffect } from 'react';
+import { useDescope } from '@descope/react-sdk';
+import { useNavigate } from 'react-router-dom';
 
 function FedCMLogin() {
-  const sdk = useDescope()
-  const navigate = useNavigate()
-  const [isFedCMSupported, setIsFedCMSupported] = useState(false)
+  const sdk = useDescope();
+  const navigate = useNavigate();
+  const [isFedCMSupported, setIsFedCMSupported] = useState(false);
 
   useEffect(() => {
     // Check if FedCM is supported
-    setIsFedCMSupported(sdk.fedcm?.isSupported?.() ?? false)
-  }, [sdk.fedcm])
+    setIsFedCMSupported(sdk.fedcm?.isSupported?.() ?? false);
+  }, [sdk.fedcm]);
 
   const loginWithFedCM = async () => {
     try {
@@ -311,19 +306,19 @@ function FedCMLogin() {
       const fedcmConfig = {
         provider: 'google',
         clientId: 'YOUR_CLIENT_ID',
-      }
+      };
 
       // Authenticate with FedCM
-      const response = await sdk.fedcm.authenticate(fedcmConfig)
+      const response = await sdk.fedcm.authenticate(fedcmConfig);
 
       if (response.ok) {
-        console.log('Successfully authenticated with FedCM')
-        navigate('/dashboard')
+        console.log('Successfully authenticated with FedCM');
+        navigate('/dashboard');
       }
     } catch (error) {
-      console.error('FedCM authentication failed:', error)
+      console.error('FedCM authentication failed:', error);
     }
-  }
+  };
 
   if (!isFedCMSupported) {
     return (
@@ -331,13 +326,13 @@ function FedCMLogin() {
         <p>FedCM is not supported in this browser.</p>
         {/* Fallback authentication option */}
       </div>
-    )
+    );
   }
 
-  return <button onClick={loginWithFedCM}>Sign in with FedCM</button>
+  return <button onClick={loginWithFedCM}>Sign in with FedCM</button>;
 }
 
-export default FedCMLogin
+export default FedCMLogin;
 ```
 
 ## Google One Tap Integration
@@ -346,15 +341,15 @@ Implement Google One Tap for a frictionless sign-in experience:
 
 ```jsx
 // src/components/OneTapLogin.jsx
-import React, { useState, useEffect, useRef } from 'react'
-import { useDescope } from '@descope/react-sdk'
-import { useNavigate } from 'react-router-dom'
+import React, { useState, useEffect, useRef } from 'react';
+import { useDescope } from '@descope/react-sdk';
+import { useNavigate } from 'react-router-dom';
 
 function OneTapLogin() {
-  const sdk = useDescope()
-  const navigate = useNavigate()
-  const [isInitialized, setIsInitialized] = useState(false)
-  const containerRef = useRef(null)
+  const sdk = useDescope();
+  const navigate = useNavigate();
+  const [isInitialized, setIsInitialized] = useState(false);
+  const containerRef = useRef(null);
 
   useEffect(() => {
     const initOneTap = async () => {
@@ -362,43 +357,43 @@ function OneTapLogin() {
         // Initialize One Tap
         await sdk.oneTap?.initialize({
           auto_select: true,
-        })
+        });
 
-        setIsInitialized(true)
+        setIsInitialized(true);
 
         // Optionally show the prompt automatically
-        showOneTap()
+        showOneTap();
       } catch (error) {
-        console.error('Failed to initialize One Tap:', error)
+        console.error('Failed to initialize One Tap:', error);
       }
-    }
+    };
 
-    initOneTap()
+    initOneTap();
 
     return () => {
       // Clean up One Tap
-      sdk.oneTap?.cancel()
-    }
-  }, [sdk.oneTap])
+      sdk.oneTap?.cancel();
+    };
+  }, [sdk.oneTap]);
 
   const showOneTap = async () => {
-    if (!isInitialized) return
+    if (!isInitialized) return;
 
     try {
       // Display One Tap prompt and get credential
-      const credential = await sdk.oneTap?.prompt()
+      const credential = await sdk.oneTap?.prompt();
 
       // Verify credential with Descope
-      const response = await sdk.oneTap?.verify(credential)
+      const response = await sdk.oneTap?.verify(credential);
 
       if (response?.ok) {
-        console.log('Successfully authenticated with One Tap')
-        navigate('/dashboard')
+        console.log('Successfully authenticated with One Tap');
+        navigate('/dashboard');
       }
     } catch (error) {
-      console.error('One Tap authentication failed:', error)
+      console.error('One Tap authentication failed:', error);
     }
-  }
+  };
 
   return (
     <div>
@@ -407,10 +402,10 @@ function OneTapLogin() {
         Sign in with Google
       </button>
     </div>
-  )
+  );
 }
 
-export default OneTapLogin
+export default OneTapLogin;
 ```
 
 ## OIDC (OpenID Connect) Implementation
@@ -419,12 +414,12 @@ Configure OIDC for redirect-based authentication:
 
 ```jsx
 // src/index.jsx
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { AuthProvider } from '@descope/react-sdk'
-import App from './App'
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { AuthProvider } from '@descope/react-sdk';
+import App from './App';
 
-const root = ReactDOM.createRoot(document.getElementById('root'))
+const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
     <AuthProvider
@@ -438,66 +433,66 @@ root.render(
       <App />
     </AuthProvider>
   </React.StrictMode>,
-)
+);
 ```
 
 ### OIDC Login Component
 
 ```jsx
 // src/components/OIDCLogin.jsx
-import React from 'react'
-import { useDescope } from '@descope/react-sdk'
+import React from 'react';
+import { useDescope } from '@descope/react-sdk';
 
 function OIDCLogin() {
-  const sdk = useDescope()
+  const sdk = useDescope();
 
   const loginWithOIDC = async () => {
     try {
       await sdk.oidc?.loginWithRedirect({
         redirect_uri: window.location.origin + '/callback',
-      })
+      });
     } catch (error) {
-      console.error('Failed to initiate OIDC login:', error)
+      console.error('Failed to initiate OIDC login:', error);
     }
-  }
+  };
 
-  return <button onClick={loginWithOIDC}>Login with OIDC</button>
+  return <button onClick={loginWithOIDC}>Login with OIDC</button>;
 }
 
-export default OIDCLogin
+export default OIDCLogin;
 ```
 
 ### OIDC Callback Component
 
 ```jsx
 // src/components/OIDCCallback.jsx
-import React, { useEffect } from 'react'
-import { useDescope } from '@descope/react-sdk'
-import { useNavigate } from 'react-router-dom'
+import React, { useEffect } from 'react';
+import { useDescope } from '@descope/react-sdk';
+import { useNavigate } from 'react-router-dom';
 
 function OIDCCallback() {
-  const sdk = useDescope()
-  const navigate = useNavigate()
+  const sdk = useDescope();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const completeLogin = async () => {
       try {
         // Complete the OIDC login
-        await sdk.oidc?.finishLoginIfNeeded()
-        navigate('/dashboard')
+        await sdk.oidc?.finishLoginIfNeeded();
+        navigate('/dashboard');
       } catch (error) {
-        console.error('OIDC login failed:', error)
-        navigate('/login')
+        console.error('OIDC login failed:', error);
+        navigate('/login');
       }
-    }
+    };
 
-    completeLogin()
-  }, [sdk.oidc, navigate])
+    completeLogin();
+  }, [sdk.oidc, navigate]);
 
-  return <div>Completing login...</div>
+  return <div>Completing login...</div>;
 }
 
-export default OIDCCallback
+export default OIDCCallback;
 ```
 
 ## Common Patterns
@@ -505,19 +500,19 @@ export default OIDCCallback
 ### Access Token for API Calls
 
 ```jsx
-import { useSession } from '@descope/react-sdk'
+import { useSession } from '@descope/react-sdk';
 
 function ApiComponent() {
-  const { sessionToken } = useSession()
+  const { sessionToken } = useSession();
 
   const fetchData = async () => {
     const response = await fetch('/api/data', {
       headers: {
         Authorization: `Bearer ${sessionToken}`,
       },
-    })
-    return response.json()
-  }
+    });
+    return response.json();
+  };
 
   // ...
 }
@@ -526,20 +521,16 @@ function ApiComponent() {
 ### Conditional Rendering Based on Auth State
 
 ```jsx
-import { useSession, useUser } from '@descope/react-sdk'
+import { useSession, useUser } from '@descope/react-sdk';
 
 function Header() {
-  const { isAuthenticated } = useSession()
-  const { user } = useUser()
+  const { isAuthenticated } = useSession();
+  const { user } = useUser();
 
   return (
     <header>
-      {isAuthenticated ? (
-        <span>Welcome, {user?.name}</span>
-      ) : (
-        <a href="/login">Sign In</a>
-      )}
+      {isAuthenticated ? <span>Welcome, {user?.name}</span> : <a href="/login">Sign In</a>}
     </header>
-  )
+  );
 }
 ```

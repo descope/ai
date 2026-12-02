@@ -1,13 +1,11 @@
-import { createMcpHandler, withMcpAuth } from "mcp-handler";
-import { z } from "zod";
-import DescopeClient from "@descope/node-sdk";
+import DescopeClient from '@descope/node-sdk';
+import { createMcpHandler, withMcpAuth } from 'mcp-handler';
 
 const DESCOPE_PROJECT_ID = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
-const DESCOPE_BASE_URL =
-  process.env.NEXT_PUBLIC_DESCOPE_BASE_URL || "https://api.descope.com";
+const DESCOPE_BASE_URL = process.env.NEXT_PUBLIC_DESCOPE_BASE_URL || 'https://api.descope.com';
 
 if (!DESCOPE_PROJECT_ID) {
-  throw new Error("DESCOPE_PROJECT_ID environment variable is required");
+  throw new Error('DESCOPE_PROJECT_ID environment variable is required');
 }
 
 const descopeClient = DescopeClient({
@@ -17,28 +15,23 @@ const descopeClient = DescopeClient({
 
 const handler = createMcpHandler(
   (server) => {
-    server.tool("echo", "Echo a message", {}, async () => {
+    server.registerTool('echo', { description: 'Echo a message' }, async () => {
       return {
         content: [
           {
-            type: "text",
-            text: "Hello, world!",
+            type: 'text',
+            text: 'Hello, world!',
           },
         ],
       };
     });
   },
-  undefined,
-  {
-    // basePath is the path to the MCP server. Incorrectly setting this will affect tool discovery by the client.
-    basePath: "/api",
-    verboseLogs: true,
-    maxDuration: 800,
-    disableSse: false,
-  }
+  { verboseLogs: true },
 );
 
-const verifyToken = async (req: Request, bearerToken?: string) => {
+export const maxDuration = 800;
+
+const verifyToken = async (_req: Request, bearerToken?: string) => {
   if (!bearerToken) return undefined;
 
   try {
@@ -46,7 +39,7 @@ const verifyToken = async (req: Request, bearerToken?: string) => {
     const authInfo = await descopeClient.validateSession(bearerToken);
 
     const scopeString = authInfo.token.scope as string;
-    const scopes = scopeString ? scopeString.split(" ") : [];
+    const scopes = scopeString ? scopeString.split(' ') : [];
     const clientId = authInfo.token.azp as string;
 
     return {
@@ -59,14 +52,14 @@ const verifyToken = async (req: Request, bearerToken?: string) => {
       },
     };
   } catch (error) {
-    console.error("Token validation failed:", error);
+    console.error('Token validation failed:', error);
     return undefined;
   }
 };
 
 const authHandler = withMcpAuth(handler, verifyToken, {
   required: true,
-  resourceMetadataPath: "/.well-known/oauth-protected-resource",
+  resourceMetadataPath: '/.well-known/oauth-protected-resource',
 });
 
 export { authHandler as GET, authHandler as POST };

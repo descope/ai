@@ -1,48 +1,40 @@
-import { Hono } from "hono";
-import { cors } from "hono/cors";
-import {
-  OAuthClientInformationFullSchema,
-  OAuthClientMetadata,
-  OAuthClientMetadataSchema,
-} from "../schemas/oauth.js";
+import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import {
   InvalidClientMetadataError,
   InvalidRequestError,
-  ServerError,
   OAuthError,
-} from "../errors.js";
-import { allowedMethods } from "../middleware/allowedMethods.js";
-import { DescopeMcpProvider } from "../provider.js";
+  ServerError,
+} from '../errors.js';
+import { allowedMethods } from '../middleware/allowedMethods.js';
+import type { DescopeMcpProvider } from '../provider.js';
+import { type DescopeErrorResponse, DescopeErrorResponseSchema } from '../schemas/descope.js';
 import {
-  DescopeErrorResponse,
-  DescopeErrorResponseSchema,
-} from "../schemas/descope.js";
+  OAuthClientInformationFullSchema,
+  type OAuthClientMetadata,
+  OAuthClientMetadataSchema,
+} from '../schemas/oauth.js';
 
-function formatDescopeError(
-  status: number,
-  errorBody: DescopeErrorResponse,
-): string {
+function formatDescopeError(status: number, errorBody: DescopeErrorResponse): string {
   const { errorDescription, errorCode } = errorBody;
-  return `${status}${errorDescription ? ` - ${errorDescription}` : ""}${errorCode ? ` (${errorCode})` : ""}`;
+  return `${status}${errorDescription ? ` - ${errorDescription}` : ''}${errorCode ? ` (${errorCode})` : ''}`;
 }
 
-export function registrationHandler(
-  provider: DescopeMcpProvider,
-): Hono {
+export function registrationHandler(provider: DescopeMcpProvider): Hono {
   const app = new Hono();
 
   // Configure CORS to allow any origin, to make accessible to web-based MCP clients
-  app.use("*", cors());
+  app.use('*', cors());
 
-  app.use("*", allowedMethods(["POST"]));
+  app.use('*', allowedMethods(['POST']));
 
-  app.post("/", async (c) => {
-    c.header("Cache-Control", "no-store");
+  app.post('/', async (c) => {
+    c.header('Cache-Control', 'no-store');
 
     try {
       const body = await c.req.json();
-      if (!body || typeof body !== "object") {
-        throw new InvalidRequestError("Request body must be a JSON object");
+      if (!body || typeof body !== 'object') {
+        throw new InvalidRequestError('Request body must be a JSON object');
       }
 
       const parseResult = OAuthClientMetadataSchema.safeParse(body);
@@ -52,15 +44,15 @@ export function registrationHandler(
 
       const clientMetadata = parseResult.data;
       const clientInfo = await registerClient(clientMetadata, provider);
-      
+
       return c.json(clientInfo, 201);
     } catch (error) {
       if (error instanceof OAuthError) {
         const status = error instanceof ServerError ? 500 : 400;
         return c.json(error.toResponseObject(), status);
       } else {
-        console.error("Unexpected error registering client:", error);
-        const serverError = new ServerError("Internal Server Error");
+        console.error('Unexpected error registering client:', error);
+        const serverError = new ServerError('Internal Server Error');
         return c.json(serverError.toResponseObject(), 500);
       }
     }
@@ -69,47 +61,38 @@ export function registrationHandler(
   return app;
 }
 
-async function registerClient(
-  client: OAuthClientMetadata,
-  provider: DescopeMcpProvider,
-) {
+async function registerClient(client: OAuthClientMetadata, provider: DescopeMcpProvider) {
   const { client_name, redirect_uris, logo_uri } = client;
 
-  const createAppResponse = await fetch(
-    `${provider.baseUrl}/v1/mgmt/thirdparty/app/create`,
-    {
-      headers: {
-        Authorization: `Bearer ${provider.projectId}:${provider.managementKey}`,
-        "Content-Type": "application/json",
-      },
-      method: "POST",
-      body: JSON.stringify({
-        name: client_name,
-        approvedCallbackUrls: redirect_uris,
-        logo: logo_uri,
-        loginPageUrl:
-          provider.options.dynamicClientRegistrationOptions?.authPageUrl,
-        permissionsScopes:
-          provider.options.dynamicClientRegistrationOptions?.permissionScopes?.map(
-            ({ name, description, required, roles }) => ({
-              name,
-              description,
-              optional: required !== true,
-              values: roles,
-            }),
-          ),
-        attributesScopes:
-          provider.options.dynamicClientRegistrationOptions?.attributeScopes?.map(
-            ({ name, description, required, attributes }) => ({
-              name,
-              description,
-              optional: required !== true,
-              values: attributes,
-            }),
-          ),
-      }),
+  const createAppResponse = await fetch(`${provider.baseUrl}/v1/mgmt/thirdparty/app/create`, {
+    headers: {
+      Authorization: `Bearer ${provider.projectId}:${provider.managementKey}`,
+      'Content-Type': 'application/json',
     },
-  );
+    method: 'POST',
+    body: JSON.stringify({
+      name: client_name,
+      approvedCallbackUrls: redirect_uris,
+      logo: logo_uri,
+      loginPageUrl: provider.options.dynamicClientRegistrationOptions?.authPageUrl,
+      permissionsScopes: provider.options.dynamicClientRegistrationOptions?.permissionScopes?.map(
+        ({ name, description, required, roles }) => ({
+          name,
+          description,
+          optional: required !== true,
+          values: roles,
+        }),
+      ),
+      attributesScopes: provider.options.dynamicClientRegistrationOptions?.attributeScopes?.map(
+        ({ name, description, required, attributes }) => ({
+          name,
+          description,
+          optional: required !== true,
+          values: attributes,
+        }),
+      ),
+    }),
+  });
 
   if (!createAppResponse.ok) {
     const parsedError = DescopeErrorResponseSchema.parse(
@@ -125,8 +108,7 @@ async function registerClient(
     cleartext: string;
   };
 
-  const createAppResponseJson =
-    (await createAppResponse.json()) as CreateAppResponse;
+  const createAppResponseJson = (await createAppResponse.json()) as CreateAppResponse;
   const appId = createAppResponseJson.id;
 
   const loadAppResponse = await fetch(
@@ -135,7 +117,7 @@ async function registerClient(
       headers: {
         Authorization: `Bearer ${provider.projectId}:${provider.managementKey}`,
       },
-      method: "GET",
+      method: 'GET',
     },
   );
 

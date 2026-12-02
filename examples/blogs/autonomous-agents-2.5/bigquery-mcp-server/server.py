@@ -17,9 +17,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 _BASE_URL = (
-    os.environ.get("RENDER_EXTERNAL_URL")
-    or os.environ.get("SERVER_URL")
-    or "http://localhost:8000"
+    os.environ.get("RENDER_EXTERNAL_URL") or os.environ.get("SERVER_URL") or "http://localhost:8000"
 )
 
 auth = DescopeProvider(
@@ -123,11 +121,7 @@ def _extract_service_account_json(body: dict[str, Any]) -> dict[str, Any]:
                 parsed = json.loads(candidate)
             except json.JSONDecodeError:
                 continue
-            if (
-                isinstance(parsed, dict)
-                and "private_key" in parsed
-                and "client_email" in parsed
-            ):
+            if isinstance(parsed, dict) and "private_key" in parsed and "client_email" in parsed:
                 return parsed
 
     raise RuntimeError(
@@ -146,9 +140,7 @@ def _fetch_bigquery_service_account_json(
     Uses the caller's MCP access token by default (recommended). DESCOPE_MGMT_API_KEY
     can be used as a fallback for local development.
     """
-    base_url = os.environ.get("DESCOPE_MGMT_API_BASE_URL", "https://api.descope.com").rstrip(
-        "/"
-    )
+    base_url = os.environ.get("DESCOPE_MGMT_API_BASE_URL", "https://api.descope.com").rstrip("/")
     url = f"{base_url}/v1/mgmt/outbound/app/user/token"
     payload = {
         "appId": outbound_app_id,
@@ -185,7 +177,7 @@ def _create_google_service_account_jwt_assertion(
     encoded_claims = _base64url_encode(
         json.dumps(claims, separators=(",", ":"), sort_keys=True).encode("utf-8")
     )
-    signing_input = f"{encoded_header}.{encoded_claims}".encode("utf-8")
+    signing_input = f"{encoded_header}.{encoded_claims}".encode()
 
     private_key = serialization.load_pem_private_key(
         private_key_pem.encode("utf-8"),

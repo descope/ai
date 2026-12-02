@@ -16,6 +16,7 @@ The server implements a secure token exchange flow to access Skyflow vaults:
 4. **Skyflow API Calls**: The Skyflow token is used to make authenticated API calls to the Skyflow vault to retrieve sensitive data
 
 This integration ensures that:
+
 - Only authenticated users can access Skyflow data
 - Tokens are securely exchanged without exposing credentials
 - Each request uses the appropriate Skyflow token for the authenticated user
@@ -31,7 +32,7 @@ This integration ensures that:
 
 Before proceeding, make sure you have the following:
 
-- [Node.js](https://nodejs.org/) (version 20 or later)
+- [Bun](https://bun.sh/) (version 1.3 or later)
 - A valid Descope [Project ID](https://app.descope.com/settings/project)
 - A Skyflow account with:
   - Vault URL identifier
@@ -61,23 +62,23 @@ SKYFLOW_STS_URL=                    # Skyflow STS URL (optional, defaults to htt
 Then, install dependencies:
 
 ```bash
-npm install
+bun install
 ```
 
 Finally, run the server:
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 The server will start on port 3000 (or the port specified in your environment variables).
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET/POST` | `/api/[transport]` | Handles incoming MCP protocol messages (supports SSE and HTTP transports) |
-| `GET` | `/.well-known/oauth-protected-resource` | Provides OAuth protected resource metadata for MCP clients |
+| Method     | Endpoint                                | Description                                                 |
+| ---------- | --------------------------------------- | ----------------------------------------------------------- |
+| `GET/POST` | `/api/mcp`                              | Handles incoming MCP protocol messages over Streamable HTTP |
+| `GET`      | `/.well-known/oauth-protected-resource` | Provides OAuth protected resource metadata for MCP clients  |
 
 ## Authentication Flow
 
@@ -98,22 +99,23 @@ Fetches record(s) from a Skyflow vault table. This tool retrieves sensitive data
 
 **Parameters:**
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `tableName` | string | Yes | Name of the table that contains the records |
-| `skyflow_ids` | string[] | No | Array of skyflow_id values of the records to return. If not specified, returns the first 25 records in the table |
-| `redaction` | string | No | Redaction level to enforce (`DEFAULT`, `MASKED`, `PLAIN_TEXT`, `REDACTED`). Defaults to `DEFAULT` |
-| `tokenization` | boolean | No | If true, returns tokens for fields with tokenization enabled. Only applicable if skyflow_id values are specified |
-| `returnFileMetadata` | boolean | No | If true, returns file metadata |
-| `fields` | string[] | No | Array of field names to return. If not specified, returns all fields |
-| `offset` | number | No | Record position at which to start receiving data. Defaults to 0 |
-| `limit` | number | No | Number of records to return. Maximum 25. Defaults to 25 |
-| `downloadURL` | boolean | No | If true, returns download URLs for fields with a file data type. URLs are valid for 15 minutes |
-| `column_name` | string | No | Name of a unique column to filter by. Cannot be used with `skyflow_ids` |
-| `column_values` | string[] | No | Array of column values to filter by. Requires `column_name`. Cannot be used with `skyflow_ids` |
-| `order_by` | string | No | Order to return records (`ASCENDING`, `DESCENDING`, `NONE`). Defaults to `ASCENDING` |
+| Parameter            | Type     | Required | Description                                                                                                      |
+| -------------------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `tableName`          | string   | Yes      | Name of the table that contains the records                                                                      |
+| `skyflow_ids`        | string[] | No       | Array of skyflow_id values of the records to return. If not specified, returns the first 25 records in the table |
+| `redaction`          | string   | No       | Redaction level to enforce (`DEFAULT`, `MASKED`, `PLAIN_TEXT`, `REDACTED`). Defaults to `DEFAULT`                |
+| `tokenization`       | boolean  | No       | If true, returns tokens for fields with tokenization enabled. Only applicable if skyflow_id values are specified |
+| `returnFileMetadata` | boolean  | No       | If true, returns file metadata                                                                                   |
+| `fields`             | string[] | No       | Array of field names to return. If not specified, returns all fields                                             |
+| `offset`             | number   | No       | Record position at which to start receiving data. Defaults to 0                                                  |
+| `limit`              | number   | No       | Number of records to return. Maximum 25. Defaults to 25                                                          |
+| `downloadURL`        | boolean  | No       | If true, returns download URLs for fields with a file data type. URLs are valid for 15 minutes                   |
+| `column_name`        | string   | No       | Name of a unique column to filter by. Cannot be used with `skyflow_ids`                                          |
+| `column_values`      | string[] | No       | Array of column values to filter by. Requires `column_name`. Cannot be used with `skyflow_ids`                   |
+| `order_by`           | string   | No       | Order to return records (`ASCENDING`, `DESCENDING`, `NONE`). Defaults to `ASCENDING`                             |
 
 **Example Usage:**
+
 ```json
 {
   "tableName": "users",
@@ -127,7 +129,7 @@ Fetches record(s) from a Skyflow vault table. This tool retrieves sensitive data
 
 You can connect to the server using the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) or any other MCP client. Be sure to:
 
-1. Include the `/api` path in the connection URL (e.g., `http://localhost:3000/api/mcp`)
+1. Use the `/api/mcp` path in the connection URL (e.g., `http://localhost:3000/api/mcp`)
 2. Provide a valid Descope bearer token in the `Authorization` header
 3. Ensure your Descope token is configured for token exchange with Skyflow STS
 

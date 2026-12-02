@@ -1,15 +1,15 @@
 # Java Spring MCP Server with Google Calendar Integration
 
-A Model Context Protocol (MCP) server built with Java and Jetty that provides weather information and Google Calendar integration using Descope's outbound app pattern. This server uses Server-Sent Events (SSE) for real-time communication with MCP clients.
+A Model Context Protocol (MCP) server built with Java and Jetty that provides weather information and Google Calendar integration using Descope's outbound app pattern. This server uses the Streamable HTTP transport to communicate with MCP clients.
 
 ## Overview
 
 This MCP server demonstrates:
 
-- **Server-Sent Events (SSE) transport** for real-time MCP communication
+- **Streamable HTTP transport** for MCP communication
 - **OAuth 2.1 authentication** with Descope integration
 - **Google Calendar integration** using Descope's outbound app pattern
-- **Thread-safe authentication** with InheritableThreadLocal for cross-thread auth context
+- **Per-request authentication context** passed to tools through the MCP transport context
 
 ## Features
 
@@ -18,7 +18,7 @@ This MCP server demonstrates:
 - **OAuth 2.1 Discovery Endpoints**: Automatic OAuth server metadata
 - **Bearer Token Validation**: Validates inbound tokens using Descope SDK
 - **Scope-Based Access Control**: Each tool requires specific scopes
-- **Cross-Thread Authentication**: InheritableThreadLocal for auth context propagation
+- **Request-Scoped Authentication**: Auth info flows from the servlet to tools via the MCP transport context
 
 ### Available Tools
 
@@ -60,7 +60,7 @@ mvn clean compile exec:java -Dexec.mainClass="com.github.stantonk.App"
 
 The server will be available at:
 
-- **SSE Endpoint**: `http://localhost:8080/sse`
+- **MCP Endpoint**: `http://localhost:8080/mcp`
 - **OAuth Discovery**: `http://localhost:8080/.well-known/oauth-authorization-server`
 
 ## Architecture
@@ -69,10 +69,10 @@ The server will be available at:
 
 #### `App.java` - Main Server
 
-- **Jetty HTTP Server**: Handles HTTP requests and SSE connections
+- **Jetty HTTP Server**: Handles HTTP requests and streaming responses
 - **OAuth Discovery**: Automatic OAuth 2.1 metadata endpoints
-- **MCP Transport**: SSE-based MCP message handling
-- **Authentication Servlet**: Validates tokens and sets auth context
+- **MCP Transport**: Streamable HTTP MCP message handling
+- **Authentication Servlet**: Validates tokens and stores auth info on the request
 
 #### `AuthenticationService.java` - Token Validation
 
@@ -80,11 +80,10 @@ The server will be available at:
 - **User ID Extraction**: Extracts user ID from validated tokens
 - **Scope Validation**: Validates required scopes for operations
 
-#### `TokenUtils.java` - Cross-Thread Auth
+#### `TokenUtils.java` - Tool Auth
 
-- **InheritableThreadLocal**: Allows child threads to inherit auth context
+- **Transport Context**: Reads auth info from the MCP exchange's transport context
 - **Scope Validation**: Validates scopes for each tool call
-- **Auth Context Management**: Sets and clears authentication info
 
 #### `GoogleCalendarService.java` - Outbound App Integration
 
@@ -101,9 +100,9 @@ The server will be available at:
    ↓
 3. Token Validation (AuthenticationService.java)
    ↓
-4. Set Auth Context (TokenUtils.setAuthInfo())
+4. Store Auth Info (request attributes, copied into the MCP transport context)
    ↓
-5. MCP Tool Execution (on different thread)
+5. MCP Tool Execution
    ↓
 6. Get Auth Context (TokenUtils.validateTokenAndGetUser())
    ↓
@@ -114,15 +113,17 @@ The server will be available at:
 9. Response to Client
 ```
 
-### Thread Safety
+### Passing Auth Context to Tools
 
-The server uses `InheritableThreadLocal` to solve the cross-thread authentication challenge:
+MCP tools may run on a different thread than the servlet, so the auth info is passed through the MCP transport context instead of thread-local storage:
 
 ```java
-// Servlet thread sets auth info
-TokenUtils.setAuthInfo(authToken, userId);
+// Servlet stores auth info on the request
+request.setAttribute(TokenUtils.AUTH_TOKEN_ATTRIBUTE, authHeader);
+request.setAttribute(TokenUtils.USER_ID_ATTRIBUTE, userId);
 
-// MCP tool thread (child thread) inherits auth info
+// The transport's contextExtractor copies it into the MCP transport context,
+// which the tool reads from the exchange
 TokenUtils.TokenValidationResult auth = TokenUtils.validateTokenAndGetUser(exchange, requiredScopes);
 ```
 
@@ -135,8 +136,9 @@ TokenUtils.TokenValidationResult auth = TokenUtils.validateTokenAndGetUser(excha
 
 ### MCP Endpoints
 
-- `GET /sse` - Server-Sent Events endpoint for MCP communication
-- `POST /mcp/message` - MCP message handling
+- `POST /mcp` - MCP JSON-RPC messages (Streamable HTTP)
+- `GET /mcp` - Server-to-client message stream
+- `DELETE /mcp` - Terminate an MCP session
 
 ### Tool Definitions
 
@@ -201,7 +203,7 @@ TokenUtils.TokenValidationResult auth = TokenUtils.validateTokenAndGetUser(excha
 src/main/java/com/github/stantonk/
 ├── App.java                    # Main server with Jetty and MCP setup
 ├── AuthenticationService.java  # Token validation and user extraction
-├── TokenUtils.java            # Cross-thread authentication utilities
+├── TokenUtils.java            # Reads auth info from the MCP transport context
 ├── GoogleCalendarService.java # Outbound app and Google Calendar integration
 └── WeatherService.java        # National Weather Service integration
 ```
@@ -224,37 +226,28 @@ String requestBody = String.format(
 );
 ```
 
-#### Thread-Safe Authentication
+#### Request-Scoped Authentication
 
-Using `InheritableThreadLocal` to pass auth context from servlet to tool threads:
-
-```java
-private static final InheritableThreadLocal<String> currentAuthToken = new InheritableThreadLocal<>();
-private static final InheritableThreadLocal<String> currentUserId = new InheritableThreadLocal<>();
-```
+The streamable transport's `contextExtractor` copies the validated auth info from the servlet request into the MCP transport context, which tools read through `exchange.transportContext()`. See `App.java` and `TokenUtils.java`.
 
 ## Troubleshooting
 
 ### Common Issues
 
 1. **"DESCOPE_PROJECT_ID environment variable is not set"**
-
    - Ensure `.env` file exists with correct project ID
    - Or export environment variable: `export DESCOPE_PROJECT_ID=your_id`
 
 2. **"No authentication info found"**
-
    - Check that Bearer token is provided in Authorization header
    - Verify token is valid and not expired
 
 3. **"Request project is invalid or missing"**
-
    - Verify `DESCOPE_PROJECT_ID` is correct
    - Check that project ID is properly set in environment
 
-4. **Cross-thread authentication errors**
-   - Server uses `InheritableThreadLocal` for thread safety
-   - Auth context is automatically inherited by child threads
+4. **"No authentication info found" inside a tool**
+   - Auth info is passed via the MCP transport context; make sure requests reach the transport through `McpServlet`, which stores it on the request
 
 ### Logging
 

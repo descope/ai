@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 /**
  * Base scope definition with common properties.
@@ -81,8 +81,7 @@ export const DescopeMcpProviderOptionsSchema = z.object({
   baseUrl: z.string().optional(),
 
   /** Options for dynamic client registration */
-  dynamicClientRegistrationOptions:
-    DynamicClientRegistrationOptionsSchema.optional(),
+  dynamicClientRegistrationOptions: DynamicClientRegistrationOptionsSchema.optional(),
   /** Options for token verification */
 
   verifyTokenOptions: VerifyTokenOptionsSchema.optional(),
@@ -98,6 +97,4 @@ export type VerifyTokenOptions = z.infer<typeof VerifyTokenOptionsSchema>;
 export type DynamicClientRegistrationOptions = z.infer<
   typeof DynamicClientRegistrationOptionsSchema
 >;
-export type DescopeMcpProviderOptions = z.infer<
-  typeof DescopeMcpProviderOptionsSchema
->;
+export type DescopeMcpProviderOptions = z.infer<typeof DescopeMcpProviderOptionsSchema>;

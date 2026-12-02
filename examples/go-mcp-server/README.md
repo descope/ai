@@ -26,12 +26,12 @@ official SDK's built-in `auth.RequireBearerToken` middleware.
 
 ## Environment Variables
 
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `DESCOPE_PROJECT_ID` | Yes | none | Your Descope project ID |
-| `DESCOPE_ISSUER_URL` | Yes | none | This project's OAuth issuer URL, e.g. `https://api.descope.com/v1/apps/<ProjectID>` |
-| `ADDR` | No | `:8080` | Address the HTTP server listens on |
-| `SERVER_URL` | No | `http://localhost` plus the port from `ADDR` | This server's own public URL, used to build the discovery document |
+| Variable             | Required | Default                                      | Description                                                                         |
+| -------------------- | -------- | -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `DESCOPE_PROJECT_ID` | Yes      | none                                         | Your Descope project ID                                                             |
+| `DESCOPE_ISSUER_URL` | Yes      | none                                         | This project's OAuth issuer URL, e.g. `https://api.descope.com/v1/apps/<ProjectID>` |
+| `ADDR`               | No       | `:8080`                                      | Address the HTTP server listens on                                                  |
+| `SERVER_URL`         | No       | `http://localhost` plus the port from `ADDR` | This server's own public URL, used to build the discovery document                  |
 
 Copy `.env.example` to `.env`, fill in your values, and export them into your shell.
 
@@ -121,6 +121,7 @@ curl -X POST http://localhost:8080/mcp \
 ```
 
 Note two things about step 1's token request:
+
 - `scope=mcp:echo` — the `echo` tool requires this scope (see "Available Tools" below); a
   token without it will get an `insufficient scope: mcp:echo required` tool-level error in
   step 3.
@@ -140,6 +141,7 @@ npx @modelcontextprotocol/inspector
 ```
 
 Connect with:
+
 - **Transport Type**: `Streamable HTTP`
 - **URL**: `http://localhost:8080/mcp`
 - **Headers**: `Authorization: Bearer <token>` — the same token from step 1 above
@@ -198,6 +200,7 @@ npx @modelcontextprotocol/inspector
 ```
 
 Connect with:
+
 - **Transport Type**: `Streamable HTTP`
 - **URL**: your server's `/mcp` URL (e.g. `http://localhost:8080/mcp`)
 
@@ -225,6 +228,7 @@ docker run -p 8080:8080 \
 ```
 
 From there, deploy the image with whichever platform you prefer, for example:
+
 - Google Cloud Run: `gcloud run deploy --source .`
 - Fly.io: `fly launch`
 - Any container host that accepts a standard Docker image

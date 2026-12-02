@@ -17,11 +17,7 @@ https://brave-search-mcp-server.descope-cx.workers.dev/sse
   "mcpServers": {
     "brave": {
       "command": "npx",
-      "args": [
-        "-y",
-        "mcp-remote",
-        "https://brave-search-mcp-server.descope-cx.workers.dev/sse"
-      ]
+      "args": ["-y", "mcp-remote", "https://brave-search-mcp-server.descope-cx.workers.dev/sse"]
     }
   }
 }
@@ -58,11 +54,7 @@ Note: Requires VSCode 1.99 or above
     "brave": {
       "command": {
         "command": "npx",
-        "args": [
-          "-y",
-          "mcp-remote",
-          "https://brave-search-mcp-server.descope-cx.workers.dev/sse"
-        ]
+        "args": ["-y", "mcp-remote", "https://brave-search-mcp-server.descope-cx.workers.dev/sse"]
       }
     },
     "settings": {}

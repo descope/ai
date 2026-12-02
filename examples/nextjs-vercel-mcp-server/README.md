@@ -68,40 +68,36 @@ If you want Descope to manage your API keys or OAuth tokens for your MCP, you ca
 
 ```typescript
 // Fetch user token with specific scopes
-const userToken =
-  await descopeClient.management.outboundApplication.fetchTokenByScopes(
-    "my-app-id",
-    "user-id",
-    ["read", "write"],
-    { withRefreshToken: false },
-    "tenant-id"
-  );
+const userToken = await descopeClient.management.outboundApplication.fetchTokenByScopes(
+  'my-app-id',
+  'user-id',
+  ['read', 'write'],
+  { withRefreshToken: false },
+  'tenant-id',
+);
 
 // Fetch latest user token
-const latestUserToken =
-  await descopeClient.management.outboundApplication.fetchToken(
-    "my-app-id",
-    "user-id",
-    "tenant-id",
-    { forceRefresh: false }
-  );
+const latestUserToken = await descopeClient.management.outboundApplication.fetchToken(
+  'my-app-id',
+  'user-id',
+  'tenant-id',
+  { forceRefresh: false },
+);
 
 // Fetch tenant token with specific scopes
-const tenantToken =
-  await descopeClient.management.outboundApplication.fetchTenantTokenByScopes(
-    "my-app-id",
-    "tenant-id",
-    ["read", "write"],
-    { withRefreshToken: false }
-  );
+const tenantToken = await descopeClient.management.outboundApplication.fetchTenantTokenByScopes(
+  'my-app-id',
+  'tenant-id',
+  ['read', 'write'],
+  { withRefreshToken: false },
+);
 
 // Fetch latest tenant token
-const latestTenantToken =
-  await descopeClient.management.outboundApplication.fetchTenantToken(
-    "my-app-id",
-    "tenant-id",
-    { forceRefresh: false }
-  );
+const latestTenantToken = await descopeClient.management.outboundApplication.fetchTenantToken(
+  'my-app-id',
+  'tenant-id',
+  { forceRefresh: false },
+);
 ```
 
 ## Available Tools

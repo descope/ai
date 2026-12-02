@@ -42,10 +42,10 @@ sequenceDiagram
 
 ## Tools
 
-| Tool | Purpose | Required scope | Descope Connection |
-| --- | --- | --- | --- |
-| `bigquery_read` | Read rows via `tabledata.list` | `mcp:bigquery.read` | `bigquery-read-cert` |
-| `bigquery_write` | Insert rows via `insertAll` | `mcp:bigquery.write` | `bigquery-readwrite-cert` |
+| Tool             | Purpose                        | Required scope       | Descope Connection        |
+| ---------------- | ------------------------------ | -------------------- | ------------------------- |
+| `bigquery_read`  | Read rows via `tabledata.list` | `mcp:bigquery.read`  | `bigquery-read-cert`      |
+| `bigquery_write` | Insert rows via `insertAll`    | `mcp:bigquery.write` | `bigquery-readwrite-cert` |
 
 Each tool selects its Connection dynamically. Read and write credentials stay separate even though both tools are defined in one server.
 
@@ -165,16 +165,16 @@ Connect an MCP client (Cursor, Claude Desktop, n8n, etc.) to that URL and comple
 
 ## Environment variables
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `DESCOPE_CONFIG_URL` | Yes | Well-Known OIDC URL from Descope MCP Server settings |
-| `SERVER_URL` | Local only | Public base URL when not running on Render (e.g. `http://localhost:8000`) |
-| `BIGQUERY_READ_OUTBOUND_APP_ID` | No | Connection ID for read credentials (default: `bigquery-read-cert`) |
-| `BIGQUERY_WRITE_OUTBOUND_APP_ID` | No | Connection ID for write credentials (default: `bigquery-readwrite-cert`) |
-| `DESCOPE_MGMT_API_KEY` | No | Fallback bearer for Connection fetch during local dev (`<PROJECT_ID>:<token>`) |
-| `DESCOPE_MANAGEMENT_KEY` | No | Descope management key for SDK initialization |
-| `DESCOPE_PROJECT_ID` | No | Override project ID parsing from `DESCOPE_CONFIG_URL` |
-| `DESCOPE_MGMT_API_BASE_URL` | No | Defaults to `https://api.descope.com` |
+| Variable                         | Required   | Description                                                                    |
+| -------------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| `DESCOPE_CONFIG_URL`             | Yes        | Well-Known OIDC URL from Descope MCP Server settings                           |
+| `SERVER_URL`                     | Local only | Public base URL when not running on Render (e.g. `http://localhost:8000`)      |
+| `BIGQUERY_READ_OUTBOUND_APP_ID`  | No         | Connection ID for read credentials (default: `bigquery-read-cert`)             |
+| `BIGQUERY_WRITE_OUTBOUND_APP_ID` | No         | Connection ID for write credentials (default: `bigquery-readwrite-cert`)       |
+| `DESCOPE_MGMT_API_KEY`           | No         | Fallback bearer for Connection fetch during local dev (`<PROJECT_ID>:<token>`) |
+| `DESCOPE_MANAGEMENT_KEY`         | No         | Descope management key for SDK initialization                                  |
+| `DESCOPE_PROJECT_ID`             | No         | Override project ID parsing from `DESCOPE_CONFIG_URL`                          |
+| `DESCOPE_MGMT_API_BASE_URL`      | No         | Defaults to `https://api.descope.com`                                          |
 
 In production, Connection credentials are fetched using the caller's MCP access token (`Authorization: Bearer <PROJECT_ID>:<mcp-access-token>`), which enables Descope policy enforcement on outbound access.
 

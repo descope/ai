@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { z } from 'zod';
 import dotenv from 'dotenv';
+import { z } from 'zod';
+
 dotenv.config();
 
 const APP_ID = process.env.NUTRIONIX_APP_ID!;
@@ -26,7 +27,11 @@ interface NutritionixExercise {
   benefits: string;
 }
 
-async function makeNutritionixRequest<T>(url: string, query: string, key: string): Promise<T[] | undefined> {
+async function makeNutritionixRequest<T>(
+  url: string,
+  query: string,
+  key: string,
+): Promise<T[] | undefined> {
   try {
     const response = await fetch(url, {
       method: 'POST',
@@ -130,7 +135,7 @@ export const createServer = () => {
           },
         ],
       };
-    }
+    },
   );
 
   // Register exercise tool
@@ -180,7 +185,7 @@ export const createServer = () => {
           },
         ],
       };
-    }
+    },
   );
   return { server };
 };

@@ -1,12 +1,9 @@
-import {
-  protectedResourceHandler,
-  metadataCorsOptionsRequestHandler,
-} from "mcp-handler";
+import { metadataCorsOptionsRequestHandler, protectedResourceHandler } from 'mcp-handler';
 
 const AUTH_SERVER_URL = process.env.DESCOPE_MCP_ISSUER_URL;
 
 if (!AUTH_SERVER_URL) {
-  throw new Error("AUTH_SERVER_URL environment variable is required");
+  throw new Error('AUTH_SERVER_URL environment variable is required');
 }
 
 const handler = protectedResourceHandler({

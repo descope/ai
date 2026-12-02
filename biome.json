@@ -6,7 +6,13 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/worker-configuration.d.ts", "!**/next-env.d.ts", "!**/*.html"]
+    "includes": [
+      "**",
+      "!**/worker-configuration.d.ts",
+      "!**/next-env.d.ts",
+      "!**/*.html",
+      "!**/*.svg"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

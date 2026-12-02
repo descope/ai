@@ -88,8 +88,7 @@ Just use the `@mcp.tool` decorator:
 
 ```python
 @mcp.tool
-def get_alerts(state: str) -> str:
-    ...
+def get_alerts(state: str) -> str: ...
 ```
 
 FastMCP will automatically expose this as an MCP tool!
@@ -106,6 +105,7 @@ These endpoints enable MCP clients to automatically discover and authenticate wi
 ## Troubleshooting
 
 - If you encounter authentication issues, try clearing the authentication files:
+
   ```bash
   rm -rf ~/.mcp-auth
   ```

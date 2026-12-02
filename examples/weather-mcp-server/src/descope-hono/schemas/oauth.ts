@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 /**
  * RFC 8414 OAuth 2.0 Authorization Server Metadata
@@ -13,20 +13,14 @@ export const OAuthMetadataSchema = z.object({
   response_modes_supported: z.array(z.string()).optional(),
   grant_types_supported: z.array(z.string()).optional(),
   token_endpoint_auth_methods_supported: z.array(z.string()).optional(),
-  token_endpoint_auth_signing_alg_values_supported: z
-    .array(z.string())
-    .optional(),
+  token_endpoint_auth_signing_alg_values_supported: z.array(z.string()).optional(),
   service_documentation: z.string().optional(),
   revocation_endpoint: z.string().optional(),
   revocation_endpoint_auth_methods_supported: z.array(z.string()).optional(),
-  revocation_endpoint_auth_signing_alg_values_supported: z
-    .array(z.string())
-    .optional(),
+  revocation_endpoint_auth_signing_alg_values_supported: z.array(z.string()).optional(),
   introspection_endpoint: z.string().optional(),
   introspection_endpoint_auth_methods_supported: z.array(z.string()).optional(),
-  introspection_endpoint_auth_signing_alg_values_supported: z
-    .array(z.string())
-    .optional(),
+  introspection_endpoint_auth_signing_alg_values_supported: z.array(z.string()).optional(),
   code_challenge_methods_supported: z.array(z.string()).optional(),
 });
 
@@ -46,11 +40,9 @@ export const OAuthErrorResponseSchema = z
  */
 export const OAuthClientMetadataSchema = z
   .object({
-    redirect_uris: z
-      .array(z.string())
-      .refine((uris) => uris.every((uri) => URL.canParse(uri)), {
-        message: "redirect_uris must contain valid URLs",
-      }),
+    redirect_uris: z.array(z.string()).refine((uris) => uris.every((uri) => URL.canParse(uri)), {
+      message: 'redirect_uris must contain valid URLs',
+    }),
     token_endpoint_auth_method: z.string().optional(),
     grant_types: z.array(z.string()).optional(),
     response_types: z.array(z.string()).optional(),
@@ -100,12 +92,6 @@ export const OAuthClientRegistrationErrorSchema = z
 export type OAuthMetadata = z.infer<typeof OAuthMetadataSchema>;
 export type OAuthErrorResponse = z.infer<typeof OAuthErrorResponseSchema>;
 export type OAuthClientMetadata = z.infer<typeof OAuthClientMetadataSchema>;
-export type OAuthClientInformation = z.infer<
-  typeof OAuthClientInformationSchema
->;
-export type OAuthClientInformationFull = z.infer<
-  typeof OAuthClientInformationFullSchema
->;
-export type OAuthClientRegistrationError = z.infer<
-  typeof OAuthClientRegistrationErrorSchema
->;
+export type OAuthClientInformation = z.infer<typeof OAuthClientInformationSchema>;
+export type OAuthClientInformationFull = z.infer<typeof OAuthClientInformationFullSchema>;
+export type OAuthClientRegistrationError = z.infer<typeof OAuthClientRegistrationErrorSchema>;

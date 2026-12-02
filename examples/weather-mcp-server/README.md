@@ -80,10 +80,10 @@ bunx wrangler secret put DESCOPE_MANAGEMENT_KEY
 
 ```jsonc
 {
- "vars": {
-  "DESCOPE_PROJECT_ID": "your_project_id",
-  "SERVER_URL": "your_server_url"
- }
+  "vars": {
+    "DESCOPE_PROJECT_ID": "your_project_id",
+    "SERVER_URL": "your_server_url"
+  }
 }
 ```
 

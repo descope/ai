@@ -17,11 +17,7 @@ https://weather-mcp-server.descope-cx.workers.dev/sse
   "mcpServers": {
     "weather": {
       "command": "npx",
-      "args": [
-        "-y",
-        "mcp-remote",
-        "https://weather-mcp-server.descope-cx.workers.dev/sse"
-      ]
+      "args": ["-y", "mcp-remote", "https://weather-mcp-server.descope-cx.workers.dev/sse"]
     }
   }
 }
@@ -58,11 +54,7 @@ Note: Requires VSCode 1.99 or above
     "weather": {
       "command": {
         "command": "npx",
-        "args": [
-          "-y",
-          "mcp-remote",
-          "https://weather-mcp-server.descope-cx.workers.dev/sse"
-        ]
+        "args": ["-y", "mcp-remote", "https://weather-mcp-server.descope-cx.workers.dev/sse"]
       }
     },
     "settings": {}

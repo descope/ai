@@ -235,17 +235,14 @@ The streamable transport's `contextExtractor` copies the validated auth info fro
 ### Common Issues
 
 1. **"DESCOPE_PROJECT_ID environment variable is not set"**
-
    - Ensure `.env` file exists with correct project ID
    - Or export environment variable: `export DESCOPE_PROJECT_ID=your_id`
 
 2. **"No authentication info found"**
-
    - Check that Bearer token is provided in Authorization header
    - Verify token is valid and not expired
 
 3. **"Request project is invalid or missing"**
-
    - Verify `DESCOPE_PROJECT_ID` is correct
    - Check that project ID is properly set in environment
 

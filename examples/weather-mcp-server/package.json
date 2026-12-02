@@ -1,27 +1,27 @@
 {
-	"name": "weather-mcp-server",
-	"version": "0.0.0",
-	"private": true,
-	"scripts": {
-		"deploy": "wrangler deploy",
-		"dev": "wrangler dev",
-		"start": "wrangler dev",
-		"cf-typegen": "wrangler types --env-file .dev.vars.template"
-	},
-	"devDependencies": {
-		"typescript": "^7.0.2",
-		"wrangler": "^4.170.0"
-	},
-	"dependencies": {
-		"@modelcontextprotocol/client": "2.4.0",
-		"@modelcontextprotocol/sdk": "^1.32.2",
-		"@modelcontextprotocol/server": "2.4.0",
-		"agents": "^0.34.1",
-		"hono": "^4.13.23",
-		"jose": "^6.2.19",
-		"zod": "^4.6.7"
-	},
-	"overrides": {
-		"ws": "^8.23.1"
-	}
+  "name": "weather-mcp-server",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "start": "wrangler dev",
+    "cf-typegen": "wrangler types --env-file .dev.vars.template"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.170.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "^0.34.1",
+    "hono": "^4.13.23",
+    "jose": "^6.2.19",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  }
 }

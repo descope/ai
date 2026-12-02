@@ -32,9 +32,9 @@ Import the built-in check and attach it to a tool via the `auth` parameter:
 ```python
 from fastmcp.server.auth import require_scopes
 
+
 @mcp.tool(auth=require_scopes("tasks:read"))
-async def list_tasks() -> str:
-    ...
+async def list_tasks() -> str: ...
 ```
 
 - **Single scope:** `require_scopes("tasks:read")`
@@ -83,7 +83,7 @@ from fastmcp.server.auth.providers.descope import DescopeProvider
 
 auth_provider = DescopeProvider(
     config_url="https://.../.well-known/openid-configuration",  # Your MCP Server .well-known URL
-    base_url=SERVER_URL,                                        # Your server's public URL
+    base_url=SERVER_URL,  # Your server's public URL
 )
 
 mcp = FastMCP(name="Task Manager MCP Server", auth=auth_provider)

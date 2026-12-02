@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
 
 export default function Home() {
-  const [origin, setOrigin] = useState("http://localhost:3000");
+  const [origin, setOrigin] = useState('http://localhost:3000');
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -23,20 +23,14 @@ export default function Home() {
               priority
             />
             <span className="text-3xl text-gray-400 font-light">+</span>
-            <Image
-              src="/descope-logo.png"
-              alt="Descope logo"
-              width={80}
-              height={38}
-              priority
-            />
+            <Image src="/descope-logo.png" alt="Descope logo" width={80} height={38} priority />
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mt-6 text-center sm:text-left">
             NextJS MCP Server + Descope Auth
           </h1>
           <p className="text-lg text-center sm:text-left mt-4 text-gray-600 dark:text-gray-400">
-            A Streamable HTTP Model Context Protocol (MCP) server secured by
-            Descope Auth and hosted on Vercel.
+            A Streamable HTTP Model Context Protocol (MCP) server secured by Descope Auth and hosted
+            on Vercel.
           </p>
         </div>
 
@@ -44,13 +38,13 @@ export default function Home() {
           <h2 className="text-2xl font-semibold mb-4">Getting Started</h2>
           <ol className="font-mono list-inside list-decimal text-sm space-y-3">
             <li>
-              Clone the repository and install dependencies with{" "}
+              Clone the repository and install dependencies with{' '}
               <code className="bg-black/[.05] dark:bg-white/[.06] px-1.5 py-0.5 rounded font-semibold">
                 bun install
               </code>
             </li>
             <li>
-              Set up environment variables in{" "}
+              Set up environment variables in{' '}
               <code className="bg-black/[.05] dark:bg-white/[.06] px-1.5 py-0.5 rounded font-semibold">
                 .env
               </code>
@@ -61,13 +55,13 @@ export default function Home() {
               </ul>
             </li>
             <li>
-              Run the development server with{" "}
+              Run the development server with{' '}
               <code className="bg-black/[.05] dark:bg-white/[.06] px-1.5 py-0.5 rounded font-semibold">
                 bun run dev
               </code>
             </li>
             <li>
-              Connect your MCP Client (Claude, Cursor, etc.) to{" "}
+              Connect your MCP Client (Claude, Cursor, etc.) to{' '}
               <code className="bg-black/[.05] dark:bg-white/[.06] px-1.5 py-0.5 rounded font-semibold">
                 {origin}/api/mcp
               </code>
@@ -81,23 +75,22 @@ export default function Home() {
             <li className="flex gap-3">
               <span className="text-xl">🔐</span>
               <div>
-                <strong>Session Validation:</strong> Uses Descope Node SDK to
-                validate JWT tokens and extract user context
+                <strong>Session Validation:</strong> Uses Descope Node SDK to validate JWT tokens
+                and extract user context
               </div>
             </li>
             <li className="flex gap-3">
               <span className="text-xl">🛠️</span>
               <div>
-                <strong>Echo Tool:</strong> Simple example tool demonstrating
-                MCP integration that returns "Hello, world!"
+                <strong>Echo Tool:</strong> Simple example tool demonstrating MCP integration that
+                returns "Hello, world!"
               </div>
             </li>
             <li className="flex gap-3">
               <span className="text-xl">🔑</span>
               <div>
-                <strong>API Key Management:</strong> Use Descope's Outbound
-                Applications to securely manage API keys and OAuth tokens for
-                your MCP tools.
+                <strong>API Key Management:</strong> Use Descope's Outbound Applications to securely
+                manage API keys and OAuth tokens for your MCP tools.
               </div>
             </li>
           </ul>
@@ -137,13 +130,7 @@ export default function Home() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
+          <Image aria-hidden src="/window.svg" alt="Window icon" width={16} height={16} />
           Streamable HTTP
         </a>
         <a
@@ -152,13 +139,7 @@ export default function Home() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
+          <Image aria-hidden src="/globe.svg" alt="Globe icon" width={16} height={16} />
           Deploy on Vercel →
         </a>
       </footer>

@@ -83,10 +83,10 @@ bunx wrangler secret put BRAVE_SEARCH_API_KEY
 
 ```jsonc
 {
- "vars": {
-  "DESCOPE_PROJECT_ID": "your_project_id",
-  "SERVER_URL": "your_server_url"
- }
+  "vars": {
+    "DESCOPE_PROJECT_ID": "your_project_id",
+    "SERVER_URL": "your_server_url"
+  }
 }
 ```
 

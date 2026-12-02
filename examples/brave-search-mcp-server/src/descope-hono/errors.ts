@@ -1,4 +1,4 @@
-import { OAuthErrorResponse } from "./schemas/oauth.js";
+import type { OAuthErrorResponse } from './schemas/oauth.js';
 
 /**
  * Base class for all OAuth errors that provides standardized error handling and response formatting.
@@ -41,7 +41,7 @@ export class OAuthError extends Error {
  */
 export class InvalidRequestError extends OAuthError {
   constructor(message: string, errorUri?: string) {
-    super("invalid_request", message, errorUri);
+    super('invalid_request', message, errorUri);
   }
 }
 
@@ -51,7 +51,7 @@ export class InvalidRequestError extends OAuthError {
  */
 export class ServerError extends OAuthError {
   constructor(message: string, errorUri?: string) {
-    super("server_error", message, errorUri);
+    super('server_error', message, errorUri);
   }
 }
 
@@ -65,7 +65,7 @@ export class ServerError extends OAuthError {
  */
 export class InvalidTokenError extends OAuthError {
   constructor(message: string, errorUri?: string) {
-    super("invalid_token", message, errorUri);
+    super('invalid_token', message, errorUri);
   }
 }
 
@@ -75,7 +75,7 @@ export class InvalidTokenError extends OAuthError {
  */
 export class MethodNotAllowedError extends OAuthError {
   constructor(message: string, errorUri?: string) {
-    super("method_not_allowed", message, errorUri);
+    super('method_not_allowed', message, errorUri);
   }
 }
 
@@ -89,7 +89,7 @@ export class MethodNotAllowedError extends OAuthError {
  */
 export class InvalidClientMetadataError extends OAuthError {
   constructor(message: string, errorUri?: string) {
-    super("invalid_client_metadata", message, errorUri);
+    super('invalid_client_metadata', message, errorUri);
   }
 }
 
@@ -102,6 +102,6 @@ export class InvalidClientMetadataError extends OAuthError {
  */
 export class InsufficientScopeError extends OAuthError {
   constructor(message: string, errorUri?: string) {
-    super("insufficient_scope", message, errorUri);
+    super('insufficient_scope', message, errorUri);
   }
 }

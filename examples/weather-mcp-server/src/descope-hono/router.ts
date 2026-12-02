@@ -1,8 +1,8 @@
-import { Hono } from "hono";
-import { authorizationHandler } from "./handlers/authorize";
-import { metadataHandler } from "./handlers/metadata";
-import { registrationHandler } from "./handlers/register";
-import { DescopeMcpProvider } from "./provider";
+import { Hono } from 'hono';
+import { authorizationHandler } from './handlers/authorize';
+import { metadataHandler } from './handlers/metadata';
+import { registrationHandler } from './handlers/register';
+import { DescopeMcpProvider } from './provider';
 
 /**
  * Advertises standard Authorization Server metadata (RFC 8414).
@@ -14,9 +14,7 @@ import { DescopeMcpProvider } from "./provider";
  *  const app = new Hono();
  *  app.route("/", descopeMcpAuthRouter(...));
  */
-export function descopeMcpAuthRouter(
-  provider?: DescopeMcpProvider,
-): Hono {
+export function descopeMcpAuthRouter(provider?: DescopeMcpProvider): Hono {
   const authProvider = provider || new DescopeMcpProvider();
 
   const router = new Hono();
@@ -31,15 +29,12 @@ export function descopeMcpAuthRouter(
   //
   // By default, Descope fails the request when the scope is undefined.
   // This is a workaround to instead use a default scope.
-  router.route("/authorize", authorizationHandler(authProvider));
+  router.route('/authorize', authorizationHandler(authProvider));
 
-  router.route(
-    "/.well-known/oauth-authorization-server",
-    metadataHandler(authProvider),
-  );
+  router.route('/.well-known/oauth-authorization-server', metadataHandler(authProvider));
 
   if (!authProvider.options.dynamicClientRegistrationOptions?.isDisabled) {
-    router.route("/register", registrationHandler(authProvider));
+    router.route('/register', registrationHandler(authProvider));
   }
 
   return router;

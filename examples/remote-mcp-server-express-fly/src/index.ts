@@ -1,11 +1,11 @@
-import dotenv from "dotenv";
-import express from "express";
-import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
-import { createServer } from "./create-server.js";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { descopeMcpAuthRouter, descopeMcpBearerAuth } from "@descope/mcp-express";
-import cors from "cors";
-import path from 'path';
+import path from 'node:path';
+import { descopeMcpAuthRouter, descopeMcpBearerAuth } from '@descope/mcp-express';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse.js';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import express from 'express';
+import { createServer } from './create-server.js';
 
 dotenv.config();
 
@@ -15,62 +15,67 @@ const app = express();
 app.use(express.static(path.join(process.cwd(), 'public')));
 
 app.use(
-    cors({
-        origin: true,
-        methods: '*',
-        allowedHeaders: 'Authorization, Origin, Content-Type, Accept, *',
-    })
+  cors({
+    origin: true,
+    methods: '*',
+    allowedHeaders: 'Authorization, Origin, Content-Type, Accept, *',
+  }),
 );
 
 app.use(descopeMcpAuthRouter());
 
-app.use(["/sse", "/message"], descopeMcpBearerAuth());
+app.use(['/sse', '/message'], descopeMcpBearerAuth());
 
 let servers: McpServer[] = [];
 const MAX_CONNECTIONS = 100; // Adjust based on your shared instance limits
 
-app.get("/sse", async (req, res) => {
-    if (servers.length >= MAX_CONNECTIONS) {
-        res.status(429).send("Too many connections");
-        return;
-    }
+app.get('/sse', async (_req, res) => {
+  if (servers.length >= MAX_CONNECTIONS) {
+    res.status(429).send('Too many connections');
+    return;
+  }
 
-    const transport = new SSEServerTransport("/message", res);
-    const { server } = createServer();
+  const transport = new SSEServerTransport('/message', res);
+  const { server } = createServer();
 
-    servers.push(server);
-    server.server.onclose = () => {
-        console.log("SSE connection closed");
-        servers = servers.filter((s) => s !== server);
-    };
+  servers.push(server);
+  server.server.onclose = () => {
+    console.log('SSE connection closed');
+    servers = servers.filter((s) => s !== server);
+  };
 
-    // Add timeout for inactive connections (30 minutes)
-    const timeout = setTimeout(() => {
-        server.server.close();
-    }, 30 * 60 * 1000);
+  // Add timeout for inactive connections (30 minutes)
+  const timeout = setTimeout(
+    () => {
+      server.server.close();
+    },
+    30 * 60 * 1000,
+  );
 
-    server.server.onclose = () => {
-        clearTimeout(timeout);
-        console.log("SSE connection closed");
-        servers = servers.filter((s) => s !== server);
-    };
+  server.server.onclose = () => {
+    clearTimeout(timeout);
+    console.log('SSE connection closed');
+    servers = servers.filter((s) => s !== server);
+  };
 
-    console.log("Received connection");
-    await server.connect(transport);
-})
+  console.log('Received connection');
+  await server.connect(transport);
+});
 
-app.post("/message", async (req, res) => {
-    const sessionId = req.query.sessionId as string;
-    const transport = servers.map(s => s.server.transport as SSEServerTransport).find(t => t.sessionId === sessionId);
-    if (!transport) {
-        res.status(404).send("Session not found");
-        return;
-    }
-    console.log("Received message");
-    await transport.handlePostMessage(req, res);
-})
+app.post('/message', async (req, res) => {
+  const sessionId = req.query.sessionId as string;
+  const transport = servers
+    .map((s) => s.server.transport as SSEServerTransport)
+    .find((t) => t.sessionId === sessionId);
+  if (!transport) {
+    res.status(404).send('Session not found');
+    return;
+  }
+  console.log('Received message');
+  await transport.handlePostMessage(req, res);
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Weather MCP Server is running on port ${PORT}`);
-})
+  console.log(`Weather MCP Server is running on port ${PORT}`);
+});

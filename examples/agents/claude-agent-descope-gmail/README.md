@@ -100,14 +100,14 @@ src/
 
 ## Environment Variables Reference
 
-| Variable | Description |
-|---|---|
-| `ANTHROPIC_API_KEY` | Your Anthropic API key |
-| `DESCOPE_PROJECT_ID` | Your Descope project ID |
-| `DESCOPE_CLIENT_ID` | MCP server OAuth client ID |
-| `DESCOPE_CLIENT_SECRET` | MCP server OAuth client secret |
-| `MCP_SERVER_ID` | Your Descope MCP server ID |
-| `MCP_SERVER_URL` | URL of your deployed MCP server |
+| Variable                | Description                     |
+| ----------------------- | ------------------------------- |
+| `ANTHROPIC_API_KEY`     | Your Anthropic API key          |
+| `DESCOPE_PROJECT_ID`    | Your Descope project ID         |
+| `DESCOPE_CLIENT_ID`     | MCP server OAuth client ID      |
+| `DESCOPE_CLIENT_SECRET` | MCP server OAuth client secret  |
+| `MCP_SERVER_ID`         | Your Descope MCP server ID      |
+| `MCP_SERVER_URL`        | URL of your deployed MCP server |
 
 ## Related
 

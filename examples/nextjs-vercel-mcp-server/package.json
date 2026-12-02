@@ -3,37 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "pnpm": {
-    "packageExtensions": {
-      "@modelcontextprotocol/sdk": {
-        "type": "module"
-      }
-    }
-  },
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start"
   },
   "dependencies": {
-    "@descope/node-sdk": "^1.7.7",
-    "@modelcontextprotocol/sdk": "^1.12.1",
-    "ai": "^4.3.16",
-    "dotenv": "^16.5.0",
-    "mcp-handler": "^1.0.2",
-    "next": "15.4.10",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "zod": "^3.25.43"
+    "@descope/node-sdk": "^2.22.0",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "mcp-handler": "^2.5.0",
+    "next": "16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20.19.1",
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19",
-    "tailwindcss": "^4",
-    "typescript": "^5.8.3"
-  },
-  "packageManager": "pnpm@10.13.1+sha512.37ebf1a5c7a30d5fabe0c5df44ee8da4c965ca0c5af3dbab28c3a1681b70a256218d05c81c9c0dcf767ef6b8551eb5b960042b9ed4300c59242336377e01cfad"
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
 }

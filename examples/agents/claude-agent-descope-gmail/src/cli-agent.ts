@@ -27,6 +27,9 @@ let userId: string;
 let userEmail: string;
 let refreshToken: string;
 
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 async function main() {
   console.log("\nGmail AI Agent");
   console.log("=".repeat(50));
@@ -43,7 +46,7 @@ async function main() {
       res.send(`
         <html><body style="font-family:Arial;padding:40px;text-align:center">
           <h1 style="color:red">OAuth Error</h1>
-          <p>${decodeURIComponent(error)}</p>
+          <p>${esc(decodeURIComponent(error))}</p>
         </body></html>`);
       return;
     }
@@ -98,7 +101,7 @@ async function main() {
 
       if (!tokenResp.ok) {
         const err = await tokenResp.text();
-        res.status(500).send(`Failed to get Gmail token: ${err}`);
+        res.status(500).send(`Failed to get Gmail token: ${esc(err)}`);
         return;
       }
 
@@ -129,14 +132,14 @@ async function main() {
         res.send(`
           <html><body style="font-family:Arial;padding:40px;text-align:center">
             <h1>Email Sent!</h1>
-            <p>Your email to ${to} has been sent successfully.</p>
+            <p>Your email to ${esc(to)} has been sent successfully.</p>
           </body></html>`);
       } else {
         const err = await sendResp.text();
-        res.status(500).send(`Failed to send email: ${err}`);
+        res.status(500).send(`Failed to send email: ${esc(err)}`);
       }
     } catch (err: any) {
-      res.status(500).send(`Error: ${err.message}`);
+      res.status(500).send(`Error: ${esc(err.message)}`);
     }
   });
 
@@ -201,7 +204,7 @@ async function main() {
         });
       }
     } catch (error: any) {
-      res.send(`Error: ${error.message}`);
+      res.send(`Error: ${esc(error.message)}`);
       if (authReject) authReject(error);
     }
   });

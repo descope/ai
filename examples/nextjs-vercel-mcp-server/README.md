@@ -22,7 +22,7 @@ You can connect to the server using the [MCP Inspector](https://modelcontextprot
 
 Before proceeding, make sure you have the following:
 
-- [Node.js](https://nodejs.org/) (version 20 or later)
+- [Bun](https://bun.sh/) (version 1.3 or later)
 - A valid Descope [Project ID](https://app.descope.com/settings/project)
 
 ## Running the Server
@@ -37,20 +37,21 @@ NEXT_PUBLIC_DESCOPE_BASE_URL=        # Your Descope base URL (optional, defaults
 Then, install dependencies:
 
 ```bash
-npm i
+bun install
 ```
 
 Finally, run the server:
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 The server will start on port 3000 (or the port specified in your environment variables).
 
 ## API Endpoints
 
-- `GET/POST /api/[transport]`: Handles incoming MCP protocol messages (supports SSE and HTTP transports)
+- `GET/POST /api/mcp`: Handles incoming MCP protocol messages over Streamable HTTP
+- `GET /.well-known/oauth-protected-resource`: OAuth Protected Resource Metadata (RFC 9728) pointing clients to Descope
 
 ## Authentication
 

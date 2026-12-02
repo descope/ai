@@ -31,7 +31,7 @@ This integration ensures that:
 
 Before proceeding, make sure you have the following:
 
-- [Node.js](https://nodejs.org/) (version 20 or later)
+- [Bun](https://bun.sh/) (version 1.3 or later)
 - A valid Descope [Project ID](https://app.descope.com/settings/project)
 - A Skyflow account with:
   - Vault URL identifier
@@ -61,13 +61,13 @@ SKYFLOW_STS_URL=                    # Skyflow STS URL (optional, defaults to htt
 Then, install dependencies:
 
 ```bash
-npm install
+bun install
 ```
 
 Finally, run the server:
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 The server will start on port 3000 (or the port specified in your environment variables).
@@ -76,7 +76,7 @@ The server will start on port 3000 (or the port specified in your environment va
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET/POST` | `/api/[transport]` | Handles incoming MCP protocol messages (supports SSE and HTTP transports) |
+| `GET/POST` | `/api/mcp` | Handles incoming MCP protocol messages over Streamable HTTP |
 | `GET` | `/.well-known/oauth-protected-resource` | Provides OAuth protected resource metadata for MCP clients |
 
 ## Authentication Flow
@@ -127,7 +127,7 @@ Fetches record(s) from a Skyflow vault table. This tool retrieves sensitive data
 
 You can connect to the server using the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) or any other MCP client. Be sure to:
 
-1. Include the `/api` path in the connection URL (e.g., `http://localhost:3000/api/mcp`)
+1. Use the `/api/mcp` path in the connection URL (e.g., `http://localhost:3000/api/mcp`)
 2. Provide a valid Descope bearer token in the `Authorization` header
 3. Ensure your Descope token is configured for token exchange with Skyflow STS
 

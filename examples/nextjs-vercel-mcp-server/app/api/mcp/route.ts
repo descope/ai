@@ -1,5 +1,4 @@
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
-import { z } from "zod";
 import DescopeClient from "@descope/node-sdk";
 
 const DESCOPE_PROJECT_ID = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
@@ -17,26 +16,25 @@ const descopeClient = DescopeClient({
 
 const handler = createMcpHandler(
   (server) => {
-    server.tool("echo", "Echo a message", {}, async () => {
-      return {
-        content: [
-          {
-            type: "text",
-            text: "Hello, world!",
-          },
-        ],
-      };
-    });
+    server.registerTool(
+      "echo",
+      { description: "Echo a message" },
+      async () => {
+        return {
+          content: [
+            {
+              type: "text",
+              text: "Hello, world!",
+            },
+          ],
+        };
+      }
+    );
   },
-  undefined,
-  {
-    // basePath is the path to the MCP server. Incorrectly setting this will affect tool discovery by the client.
-    basePath: "/api",
-    verboseLogs: true,
-    maxDuration: 800,
-    disableSse: false,
-  }
+  { verboseLogs: true }
 );
+
+export const maxDuration = 800;
 
 const verifyToken = async (req: Request, bearerToken?: string) => {
   if (!bearerToken) return undefined;

@@ -11,7 +11,5 @@ const handler = protectedResourceHandler({
   authServerUrls: [`${DESCOPE_BASE_URL}/v1/apps/${DESCOPE_PROJECT_ID}`],
 });
 
-const optionsHandler = metadataCorsOptionsRequestHandler();
-
 export const GET = handler;
 export const OPTIONS = metadataCorsOptionsRequestHandler();

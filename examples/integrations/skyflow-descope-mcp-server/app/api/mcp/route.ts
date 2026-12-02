@@ -1,8 +1,8 @@
+import DescopeClient from "@descope/node-sdk";
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import { z } from "zod";
-import DescopeClient from "@descope/node-sdk";
 
-const DESCOPE_PROJECT_ID = process.env.DESCOPE_PROJECT_ID!;
+const DESCOPE_PROJECT_ID = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
 const DESCOPE_BASE_URL =
   process.env.NEXT_PUBLIC_DESCOPE_BASE_URL || "https://api.descope.com";
 const SKYFLOW_VAULT_URL_IDENTIFIER = process.env.SKYFLOW_VAULT_URL_IDENTIFIER!;
@@ -70,11 +70,13 @@ const exchangeDescopeTokenForSkyflowToken = async (
 };
 
 const handler = createMcpHandler(
-  (server: any) => {
-   server.tool(
+  (server) => {
+    server.registerTool(
       "get_skyflow_records",
-      "Get record(s) from a Skyflow vault table. Fetches sensitive data from Skyflow using the authenticated user's token from Descope.",
       {
+        description:
+          "Get record(s) from a Skyflow vault table. Fetches sensitive data from Skyflow using the authenticated user's token from Descope.",
+        inputSchema: z.object({
         tableName: z
           .string()
           .describe("Name of the table that contains the records"),
@@ -140,8 +142,9 @@ const handler = createMcpHandler(
           .describe(
             "Order to return records, based on skyflow_id values. Defaults to ASCENDING."
           ),
+        }),
       },
-      async (args: any, context: any) => {
+      async (args, ctx) => {
         try {
 
           if (!SKYFLOW_VAULT_URL_IDENTIFIER) {
@@ -150,8 +153,9 @@ const handler = createMcpHandler(
             );
           }
 
-          const skyflowToken = context?.authInfo?.extra
-            ?.skyflowToken as string | undefined;
+          const skyflowToken = ctx.http?.authInfo?.extra?.skyflowToken as
+            | string
+            | undefined;
 
           if (!skyflowToken) {
             throw new Error(
@@ -160,14 +164,12 @@ const handler = createMcpHandler(
           }
 
           // Build the Skyflow API URL (fixed vault ID)
-          const baseUrl = `https://${SKYFLOW_VAULT_URL_IDENTIFIER}.vault.skyflowapis.com/v1/vaults/${SKYFLOW_VAULT_ID}/${args.tableName}`;
+          const baseUrl = `https://${SKYFLOW_VAULT_URL_IDENTIFIER}.vault.skyflowapis.com/v1/vaults/${SKYFLOW_VAULT_ID}/${encodeURIComponent(args.tableName)}`;
           const url = new URL(baseUrl);
-
-          console.log("BASE URL:", baseUrl);
 
           // Add query parameters
           if (args.skyflow_ids && args.skyflow_ids.length > 0) {
-            args.skyflow_ids.forEach((id: string) => {
+            args.skyflow_ids.forEach((id) => {
               url.searchParams.append("skyflow_ids", id);
             });
           }
@@ -188,7 +190,7 @@ const handler = createMcpHandler(
           }
 
           if (args.fields && args.fields.length > 0) {
-            args.fields.forEach((field: string) => {
+            args.fields.forEach((field) => {
               url.searchParams.append("fields", field);
             });
           }
@@ -210,7 +212,7 @@ const handler = createMcpHandler(
           }
 
           if (args.column_values && args.column_values.length > 0) {
-            args.column_values.forEach((value: string) => {
+            args.column_values.forEach((value) => {
               url.searchParams.append("column_values", value);
             });
           }
@@ -261,28 +263,20 @@ const handler = createMcpHandler(
         }
       }
     );
-
   },
-  undefined,
-  {
-    // basePath is the path to the MCP server. Incorrectly setting this will affect tool discovery by the client.
-    basePath: "/api",
-    verboseLogs: true,
-    maxDuration: 800,
-    disableSse: false,
-  }
+  { verboseLogs: true }
 );
+
+export const maxDuration = 800;
 
 const verifyToken = async (req: Request, bearerToken?: string) => {
   if (!bearerToken) return undefined;
   try {
     // Validate the JWT token with Descope
     const authInfo = await descopeClient.validateSession(bearerToken);
-    console.log("DESCOPE BEARER: ", bearerToken)
     let skyflowToken: string | undefined;
     try {
       skyflowToken = await exchangeDescopeTokenForSkyflowToken(bearerToken);
-      console.log("SKYFLOW TOKEN:", skyflowToken);
     } catch (stsError) {
       console.error("Skyflow STS token exchange failed during verifyToken:", stsError);
     }

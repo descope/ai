@@ -24,7 +24,7 @@ The MCP server is based on Descope's [Next.js MCP template](https://github.com/d
 
 ## Prerequisites
 
-- Node.js 18+
+- [Bun](https://bun.sh/) 1.3+
 - [Anthropic API key](https://console.anthropic.com)
 - [Descope account](https://www.descope.com) with:
   - A Gmail Connection configured in Agentic Identity Hub
@@ -37,7 +37,7 @@ The MCP server is based on Descope's [Next.js MCP template](https://github.com/d
 **1. Install dependencies**
 
 ```bash
-npm install
+bun install
 ```
 
 **2. Configure environment variables**
@@ -64,7 +64,7 @@ You can find `DESCOPE_PROJECT_ID`, `DESCOPE_CLIENT_ID`, `DESCOPE_CLIENT_SECRET`,
 **3. Run the agent**
 
 ```bash
-npx tsx src/cli-agent.ts
+bun run start
 ```
 
 ## How It Works

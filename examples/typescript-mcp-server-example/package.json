@@ -6,21 +6,25 @@
   "main": "build/index.js",
   "scripts": {
     "build": "tsc",
-    "start": "npm run build && node build/index.js",
-    "dev": "tsc --watch"
+    "start": "bun run build && bun build/index.js",
+    "dev": "bun --watch src/index.ts"
   },
   "dependencies": {
-    "@descope/mcp-express": "^1.0.12",
-    "@modelcontextprotocol/sdk": "^1.10.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.5.0",
-    "express": "^4.21.2",
-    "zod": "^3.24.2"
+    "@descope/mcp-express": "^1.6.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.17",
-    "@types/express": "^5.0.1",
-    "@types/node": "^22.10.10",
-    "typescript": "^5.7.3"
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "qs": "^6.16.2",
+    "zod": "^4.6.7"
   }
 }

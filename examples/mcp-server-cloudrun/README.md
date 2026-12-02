@@ -33,7 +33,7 @@ You can connect to the server using the [Cloudflare Playground](https://playgrou
 
 Before proceeding, make sure you have the following:
 
-- [Node.js](https://nodejs.org/) (version 18 or later)
+- [Bun](https://bun.sh/) (version 1.3 or later)
 - A valid Descope [Project ID](https://app.descope.com/settings/project) and [Management Key](https://app.descope.com/settings/company/managementkeys)
 - The Descope Inbound Apps feature enabled
 - A [Google Cloud account](https://cloud.google.com/) with:
@@ -73,13 +73,13 @@ NUTRIONIX_APP_KEY=
 
 3. Then, install dependencies:
 ```bash
-npm install
+bun install
 ```
 
 4. The setup is complete! To run the server locally:
 ```bash
-npm run build
-npm run start
+bun run build
+bun run start
 ```
 
 The server will start locally on port 3000 (or the port specified in your environment variables).

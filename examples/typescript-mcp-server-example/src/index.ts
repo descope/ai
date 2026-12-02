@@ -33,7 +33,6 @@ app.use(
     allowedHeaders: "Authorization, Origin, Content-Type, Accept, *",
   }),
 );
-app.options("*", cors());
 
 app.get("/.well-known/oauth-protected-resource", (_req: Request, res: Response) => {
   res.json({
@@ -45,12 +44,18 @@ app.get("/.well-known/oauth-protected-resource", (_req: Request, res: Response) 
 app.use(descopeMcpAuthRouter());
 app.use(["/mcp"], descopeMcpBearerAuth());
 
-const transport = new StreamableHTTPServerTransport({
-  sessionIdGenerator: undefined,
-});
-
 app.post("/mcp", async (req: Request, res: Response) => {
+  // Stateless: each request gets its own server and transport
+  const { server } = createServer();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+  });
+  res.on("close", () => {
+    transport.close();
+    server.close();
+  });
   try {
+    await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
   } catch (error) {
     console.error("Error handling MCP request:", error);
@@ -81,16 +86,6 @@ const methodNotAllowed = (_req: Request, res: Response) => {
 app.get("/mcp", methodNotAllowed);
 app.delete("/mcp", methodNotAllowed);
 
-const { server } = createServer();
-
-const start = async () => {
-  await server.connect(transport);
-  app.listen(port, () => {
-    console.log(`MCP server listening on port ${port}`);
-  });
-};
-
-start().catch((error) => {
-  console.error("Failed to start server:", error);
-  process.exit(1);
+app.listen(port, () => {
+  console.log(`MCP server listening on port ${port}`);
 });

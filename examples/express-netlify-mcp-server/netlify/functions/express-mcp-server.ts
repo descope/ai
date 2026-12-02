@@ -31,38 +31,23 @@ app.use(cors({
   methods: '*',
   allowedHeaders: 'Authorization, Origin, Content-Type, Accept, *',
 }));
-app.options("*", cors());
 
 // Auth middleware for session validation
 app.use(["/mcp"], descopeMcpBearerAuth());
 
-// Initialize transport
-const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: undefined, // set to undefined for stateless servers
-});
-
-const { server } = createServer();
-
-// Connect server to transport
-let serverConnected = false;
-const connectServer = async () => {
-    if (!serverConnected) {
-        try {
-            await server.connect(transport);
-            serverConnected = true;
-            console.log('Server connected successfully');
-        } catch (error) {
-            console.error('Failed to connect server:', error);
-            throw error;
-        }
-    }
-};
-
-// MCP endpoint
+// MCP endpoint: stateless, so each request gets its own server and transport
 app.post('/mcp', async (req: Request, res: Response) => {
     console.log('Received MCP request:', req.body);
+    const { server } = createServer();
+    const transport = new StreamableHTTPServerTransport({
+        sessionIdGenerator: undefined,
+    });
+    res.on('close', () => {
+        transport.close();
+        server.close();
+    });
     try {
-        await connectServer();
+        await server.connect(transport);
         await transport.handleRequest(req, res, req.body);
     } catch (error) {
         console.error('Error handling MCP request:', error);

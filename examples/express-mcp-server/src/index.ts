@@ -31,21 +31,24 @@ app.use(cors({
     methods: '*',
     allowedHeaders: 'Authorization, Origin, Content-Type, Accept, *',
 }));
-app.options("*", cors());
 
 // Auth middleware
 app.use(descopeMcpAuthRouter());
 app.use(["/mcp"], descopeMcpBearerAuth());
 
-// Initialize transport
-const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: undefined, // set to undefined for stateless servers
-});
-
-// MCP endpoint
+// MCP endpoint: stateless, so each request gets its own server and transport
 app.post('/mcp', async (req: Request, res: Response) => {
     console.log('Received MCP request:', req.body);
+    const { server } = createServer();
+    const transport = new StreamableHTTPServerTransport({
+        sessionIdGenerator: undefined,
+    });
+    res.on('close', () => {
+        transport.close();
+        server.close();
+    });
     try {
+        await server.connect(transport);
         await transport.handleRequest(req, res, req.body);
     } catch (error) {
         console.error('Error handling MCP request:', error);
@@ -78,48 +81,6 @@ const methodNotAllowed = (req: Request, res: Response) => {
 app.get('/mcp', methodNotAllowed);
 app.delete('/mcp', methodNotAllowed);
 
-const { server } = createServer();
-
-// Server setup
-const setupServer = async () => {
-    try {
-        await server.connect(transport);
-        console.log('Server connected successfully');
-    } catch (error) {
-        console.error('Failed to set up the server:', error);
-        throw error;
-    }
-};
-
-// Start server
-setupServer()
-    .then(() => {
-        app.listen(PORT, () => {
-            console.log(`MCP Streamable HTTP Server listening on port ${PORT}`);
-        });
-    })
-    .catch(error => {
-        console.error('Failed to start server:', error);
-        process.exit(1);
-    });
-
-
-
-// Handle server shutdown
-process.on('SIGINT', async () => {
-    console.log('Shutting down server...');
-    try {
-        console.log(`Closing transport`);
-        await transport.close();
-    } catch (error) {
-        console.error(`Error closing transport:`, error);
-    }
-
-    try {
-        await server.close();
-        console.log('Server shutdown complete');
-    } catch (error) {
-        console.error('Error closing server:', error);
-    }
-    process.exit(0);
+app.listen(PORT, () => {
+    console.log(`MCP Streamable HTTP Server listening on port ${PORT}`);
 });

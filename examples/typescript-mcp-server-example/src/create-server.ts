@@ -7,11 +7,13 @@ export const createServer = () => {
     version: "1.0.0",
   });
 
-  server.tool(
+  server.registerTool(
     "echo",
-    "Echoes the message back to the caller",
     {
-      message: z.string().describe("Message to echo"),
+      description: "Echoes the message back to the caller",
+      inputSchema: {
+        message: z.string().describe("Message to echo"),
+      },
     },
     async ({ message }) => {
       return {

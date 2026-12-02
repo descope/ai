@@ -9,7 +9,7 @@ It exposes:
 
 ## Prerequisites
 
-- Node.js 20+ (or newer)
+- [Bun](https://bun.sh/) 1.3+
 - A Descope Project
 - An "MCP Server" configured in Descope
 
@@ -46,14 +46,14 @@ Optional:
 ## 3) Install and Run
 
 ```bash
-npm install
-npm start
+bun install
+bun start
 ```
 
 For watch mode:
 
 ```bash
-npm run dev
+bun dev
 ```
 
 ## 4) Validate Well-Known Metadata
@@ -92,5 +92,5 @@ and then uses your Descope authorization server for token issuance/validation.
 ## Troubleshooting
 
 - If metadata shows the wrong `authorization_servers`, verify route order in `src/index.ts` and restart the server.
-- If `npm start` fails with missing `build/index.js`, run `npm run build` first (or keep the current `start` script that builds automatically).
+- If `bun start` fails with missing `build/index.js`, run `bun run build` first (or keep the current `start` script that builds automatically).
 - Ensure `SERVER_URL` and `PORT` match (for example both `3002`).

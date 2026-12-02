@@ -22,7 +22,7 @@ You can connect to the server using the [Cloudflare Playground](https://playgrou
 
 Before proceeding, make sure you have the following:
 
-- [Node.js](https://nodejs.org/) (version 18 or later)
+- [Bun](https://bun.sh/) (version 1.3 or later)
 - A valid Descope [Project ID](https://app.descope.com/settings/project) and [Management Key](https://app.descope.com/settings/company/managementkeys)
 - The Descope Inbound Apps feature enabled
 - Git installed
@@ -40,13 +40,13 @@ SERVER_URL=             # The URL where your server is hosted
 Then, install dependencies:
 
 ```bash
-pnpm i
+bun install
 ```
 
 Finally, run the server:
 
 ```bash
-pnpm dev
+bun dev
 ```
 
 The server will start on port 3000 (or the port specified in your environment variables).

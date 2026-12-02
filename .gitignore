@@ -1,2 +1,6 @@
+node_modules/
+.venv/
+.ruff_cache/
+.scratch/
 # Local Netlify folder
 .netlify

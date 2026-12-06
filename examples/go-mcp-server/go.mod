@@ -3,7 +3,7 @@ module github.com/descope/ai/examples/go-mcp-server
 go 1.27.4
 
 require (
-	github.com/descope/go-sdk v1.42.0
+	github.com/descope/go-sdk v1.43.0
 	github.com/modelcontextprotocol/go-sdk v1.9.0
 )
 

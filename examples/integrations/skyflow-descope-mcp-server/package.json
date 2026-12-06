@@ -9,7 +9,7 @@
     "start": "next start"
   },
   "dependencies": {
-    "@descope/node-sdk": "^2.22.0",
+    "@descope/node-sdk": "^3.0.0",
     "@modelcontextprotocol/server": "^2.4.0",
     "mcp-handler": "^2.5.0",
     "next": "16.4.6",

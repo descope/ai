@@ -5,7 +5,7 @@
     "": {
       "name": "mcp-server-descope-nextjs",
       "dependencies": {
-        "@descope/node-sdk": "^2.22.0",
+        "@descope/node-sdk": "^3.0.0",
         "@modelcontextprotocol/server": "^2.4.0",
         "mcp-handler": "^2.5.0",
         "next": "16.4.6",
@@ -27,7 +27,7 @@
 
     "@descope/core-js-sdk": ["@descope/core-js-sdk@2.80.0", "", { "dependencies": { "jwt-decode": "4.0.0", "tslib": "2.8.1" } }, "sha512-a//ZE/WHZAYkpjGyMq7eHlZp8ANO3UHq0VqGHWjiiLZ5fduxi1knlwuhnTnnnAmc8zNdt1CzK5Vu7PPRV9XpJA=="],
 
-    "@descope/node-sdk": ["@descope/node-sdk@2.22.0", "", { "dependencies": { "@descope/core-js-sdk": "^2.75.0", "jose": "5.2.2", "tslib": "^2.0.0" } }, "sha512-bOkrFFL290w0X4YiSnXpVgLhbqGp8xHBI6mK43XkooE4volamo9ees+wJYgjVnrlR7aE/6fFlmyNeMj34yWmVg=="],
+    "@descope/node-sdk": ["@descope/node-sdk@3.0.0", "", { "dependencies": { "@descope/core-js-sdk": "^2.75.0", "jose": "6.2.19", "tslib": "^2.0.0" } }, "sha512-YNtetr2lIZpJI2isSd2vfELyYusmRu3OMTe9a24qTOBULrXBpAPGTKriFeViFMOKQslTsi39ohT5Uk/j2gZuVQ=="],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
@@ -215,7 +215,7 @@
 
     "jiti": ["jiti@2.7.0", "", { "bin": { "jiti": "lib/jiti-cli.mjs" } }, "sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ=="],
 
-    "jose": ["jose@5.2.2", "", {}, "sha512-/WByRr4jDcsKlvMd1dRJnPfS1GVO3WuKyaurJ/vvXcOaUQO8rnNObCQMlv/5uCceVQIq5Q4WLF44ohsdiTohdg=="],
+    "jose": ["jose@6.2.19", "", {}, "sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q=="],
 
     "jwt-decode": ["jwt-decode@4.0.0", "", {}, "sha512-+KJGIyHgkGuIq3IEBNftfhW/LfWhXUIY6OmyVWjliu5KH1y0fw7VQ8YndE2O4qZdMSd9SqbnC8GOcZEy0Om7sA=="],
 

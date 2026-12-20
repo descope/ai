@@ -43,4 +43,15 @@ uv run --env-file .env uvicorn server:app --port 8000
 1. `curl -i -X POST -H "Content-Type: application/json" -d '{}' http://localhost:3000/mcp` returns `401` with a `WWW-Authenticate` header that names the metadata URL. Use port `8000` for Python.
 2. `npx @modelcontextprotocol/inspector` connects to the same URL over Streamable HTTP, signs you in through Descope, and can call `get_forecast`.
 
+## 4. Run the automated tests
+
+Each folder has tests that start the server against a local signing key, so they don't need a Descope project. They check that the server answers `401` without a token, serves the protected resource metadata, rejects expired tokens, session tokens, and tokens for another server, and enforces the `weather:read` scope on `get_forecast`.
+
+```bash
+cd typescript && bun run test   # or npm test
+cd python && uv run pytest
+```
+
+## Next steps
+
 To add the server to Claude Code, Cursor, VS Code, or Claude, follow [Connect a Client](https://docs.descope.com/mcp/add-oauth-to-mcp-server#connect-a-client). If something fails, check [Troubleshooting](https://docs.descope.com/mcp/add-oauth-to-mcp-server#troubleshooting).

@@ -23,4 +23,5 @@ const getForecast = defineTool({
 
 app.use(descopeMcpAuthRouter((server) => getForecast(server)));
 
-app.listen(3000, () => console.log('MCP server on http://localhost:3000/mcp'));
+const port = Number(process.env.PORT ?? 3000);
+app.listen(port, () => console.log(`MCP server on http://localhost:${port}/mcp`));

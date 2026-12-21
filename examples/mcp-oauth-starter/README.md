@@ -7,7 +7,7 @@ The same server is in two languages, so you can pick one:
 - `typescript/`: Express with [`@descope/mcp-express`](https://github.com/descope/mcp-express). Needs Node.js 20.19 or later, or 22.12 or later on the 22 line.
 - `python/`: The official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) with the [Descope Python SDK](https://github.com/descope/python-sdk). Needs Python 3.10 or later.
 
-The [Add OAuth to an MCP Server](https://docs.descope.com/mcp/add-oauth-to-mcp-server) guide explains each part of the code.
+The [Add MCP Auth to Your Server with Descope](https://docs.descope.com/mcp/add-oauth-to-mcp-server) guide explains each part of the code.
 
 ## 1. Register the server in Descope
 

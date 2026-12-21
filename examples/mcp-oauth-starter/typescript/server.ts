@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { defineTool, descopeMcpAuthRouter } from '@descope/mcp-express';
+import { DescopeMcpProvider, defineTool, descopeMcpAuthRouter } from '@descope/mcp-express';
 import express from 'express';
 import { z } from 'zod';
 
@@ -21,7 +21,12 @@ const getForecast = defineTool({
   }),
 });
 
-app.use(descopeMcpAuthRouter((server) => getForecast(server)));
+// Accept only tokens issued for this server.
+const provider = new DescopeMcpProvider({
+  verifyTokenOptions: { audience: process.env.SERVER_URL },
+});
+
+app.use(descopeMcpAuthRouter((server) => getForecast(server), provider));
 
 const port = Number(process.env.PORT ?? 3000);
 app.listen(port, () => console.log(`MCP server on http://localhost:${port}/mcp`));

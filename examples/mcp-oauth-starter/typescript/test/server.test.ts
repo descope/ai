@@ -59,7 +59,19 @@ before(async () => {
     },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
-  const [chunk] = await once(server.stdout as NodeJS.ReadableStream, 'data');
+  // Fail fast if the server crashes or never starts. Without this, the hook would hang.
+  const [chunk] = await Promise.race([
+    once(server.stdout as NodeJS.ReadableStream, 'data'),
+    once(server, 'exit').then(([code]) => {
+      throw new Error(`server.ts exited before it started (code ${code})`);
+    }),
+    new Promise<never>((_, reject) => {
+      setTimeout(
+        () => reject(new Error('server.ts did not start within 20 seconds')),
+        20_000,
+      ).unref();
+    }),
+  ]);
   assert.match(String(chunk), /MCP server on/);
 });
 
@@ -160,6 +172,7 @@ describe('mcp-oauth-starter (TypeScript)', () => {
   });
 
   const rejected: [string, () => Promise<string>][] = [
+    ['audience is only the project ID', () => token({ aud: PROJECT_ID })],
     ['audience is another server', () => token({ aud: 'https://other.example.com/mcp' })],
     [
       'token is a session token, with no token_type',
@@ -177,13 +190,6 @@ describe('mcp-oauth-starter (TypeScript)', () => {
 
   test('accepts an access token issued for this server', async () => {
     const { res } = await initialize(await token());
-    assert.equal(res.status, 200);
-  });
-
-  // @descope/mcp-express accepts tokens whose audience names no server URL by default
-  // (allowTokensWithoutResource), because some Descope grants don't bind a resource yet.
-  test('accepts a token whose audience names no server URL, by default', async () => {
-    const { res } = await initialize(await token({ aud: PROJECT_ID }));
     assert.equal(res.status, 200);
   });
 

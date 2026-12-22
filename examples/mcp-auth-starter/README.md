@@ -11,12 +11,14 @@ The [Add MCP Auth to Your Server with Descope](https://docs.descope.com/mcp/add-
 
 ## 1. Register the server in Descope
 
-1. In the [Descope Console](https://app.descope.com/resources), open **Resources**, click **+ Resource**, and choose **MCP Server**.
-2. Set the MCP Server URL to `http://localhost:3000/mcp` for TypeScript or `http://localhost:8000/mcp` for Python.
-3. Add the scope `weather:read` under **MCP Server Scopes**.
-4. Turn on CIMD, DCR, or both in [Project Settings > OIDC](https://app.descope.com/settings/project/oidc). Both are off by default. CIMD also needs your client's domain under **Approved domains**, such as `claude.ai` for Claude and Claude Code.
+1. In the Descope Console, turn on CIMD, DCR, or both in [Project Settings > OIDC](https://app.descope.com/settings/project/oidc). Both are off by default. Do this first, so that your new Resource uses your project's issuer, which this starter expects. CIMD also needs your client's domain under **Approved domains**, such as `claude.ai` for Claude and Claude Code.
+2. Open [Resources](https://app.descope.com/resources), click **+ Resource**, and choose **MCP Server**.
+3. Set the MCP Server URL to `http://localhost:3000/mcp` for TypeScript or `http://localhost:8000/mcp` for Python.
+4. Add the scope `weather:read` under **MCP Server Scopes**.
 
 The MCP Server URL must match the URL in your `.env` exactly, including the `/mcp` path and any trailing slash.
+
+A Resource created while CIMD and DCR were both off has its own issuer. If you reuse one, see [Register the Server in Descope](https://docs.descope.com/mcp/add-oauth-to-mcp-server#register-the-server-in-descope).
 
 ## 2. Run the server
 

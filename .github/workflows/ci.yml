@@ -24,11 +24,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-      - name: Typecheck and audit each example
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Typecheck, audit and test each example
         run: |
           for d in $(git ls-files 'examples/**/package.json' | xargs -n1 dirname); do
             echo "::group::$d"
             (cd "$d" && bun install --frozen-lockfile --ignore-scripts && bunx tsc --noEmit && bun audit) || exit 1
+            # Examples with a test folder run their test script under Node.
+            if [ -d "$d/test" ]; then
+              (cd "$d" && bun run test) || exit 1
+            fi
             echo "::endgroup::"
           done
 
@@ -37,11 +44,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@v10.4.1
-      - name: Sync, audit and compile each example
+      - name: Sync, audit, compile and test each example
         run: |
           for d in $(git ls-files 'examples/**/uv.lock' | xargs -n1 dirname); do
             echo "::group::$d"
             (cd "$d" && uv sync --locked && uv audit && uv run python -m compileall -q -x '\.venv' .) || exit 1
+            # Examples with a tests folder run pytest.
+            if [ -d "$d/tests" ]; then
+              (cd "$d" && uv run pytest -q) || exit 1
+            fi
             echo "::endgroup::"
           done
 

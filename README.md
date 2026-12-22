@@ -20,7 +20,7 @@ These documentation files are in Markdown format and can be viewed in any Markdo
 
 ## Examples
 
-- [`mcp-oauth-starter`](./examples/mcp-oauth-starter/README.md): The server from the [Add MCP Auth to Your Server with Descope](https://docs.descope.com/mcp/add-oauth-to-mcp-server) guide, in TypeScript and Python. It uses an MCP Server Resource, validates the token audience, and enforces a per-tool scope.
+- [`mcp-auth-starter`](./examples/mcp-auth-starter/README.md): The server from the [Add MCP Auth to Your Server with Descope](https://docs.descope.com/mcp/add-oauth-to-mcp-server) guide, in TypeScript and Python. It uses an MCP Server Resource, validates the token audience, and enforces a per-tool scope.
 
 - [`remote-mcp-server-hono-cloudflare`](./examples/remote-mcp-server-hono-cloudflare/README.md): A demo app that shows how to add auth to a Remote MCP Server using Hono and Descope and deploying to Cloudflare Workers.
 

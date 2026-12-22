@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "mcp-oauth-starter-typescript",
+      "name": "mcp-auth-starter-typescript",
       "dependencies": {
         "@descope/mcp-express": "^2.1.0",
         "dotenv": "^18.0.10",

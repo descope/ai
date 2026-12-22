@@ -157,7 +157,7 @@ async function callForecast(bearer: string) {
   return message;
 }
 
-describe('mcp-oauth-starter (TypeScript)', () => {
+describe('mcp-auth-starter (TypeScript)', () => {
   test('a request without a token points to the metadata', async () => {
     const { res } = await initialize();
     assert.equal(res.status, 401);

@@ -1,5 +1,5 @@
 [project]
-name = "mcp-oauth-starter-python"
+name = "mcp-auth-starter-python"
 version = "0.1.0"
 description = "MCP server with Descope OAuth, built on the official MCP Python SDK"
 requires-python = ">=3.12"

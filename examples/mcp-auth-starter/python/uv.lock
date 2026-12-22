@@ -411,7 +411,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mcp-oauth-starter-python"
+name = "mcp-auth-starter-python"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

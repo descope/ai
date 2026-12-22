@@ -1,6 +1,6 @@
-# Descope MCP OAuth Starter
+# Descope MCP Auth Starter
 
-A remote MCP server with one tool, `get_forecast`, protected by OAuth with Descope as the authorization server. The server validates each access token's signature, audience, and scopes, and the tool requires the `weather:read` scope.
+A remote MCP server with one tool, `get_forecast`, protected by OAuth 2.1 with Descope as the authorization server. The server validates each access token's signature, audience, and scopes, and the tool requires the `weather:read` scope.
 
 The same server is in two languages, so you can pick one:
 
@@ -14,7 +14,7 @@ The [Add MCP Auth to Your Server with Descope](https://docs.descope.com/mcp/add-
 1. In the [Descope Console](https://app.descope.com/resources), open **Resources**, click **+ Resource**, and choose **MCP Server**.
 2. Set the MCP Server URL to `http://localhost:3000/mcp` for TypeScript or `http://localhost:8000/mcp` for Python.
 3. Add the scope `weather:read` under **MCP Server Scopes**.
-4. Turn on CIMD, DCR, or both in [Project Settings > OIDC](https://app.descope.com/settings/project/oidc). Both are off by default.
+4. Turn on CIMD, DCR, or both in [Project Settings > OIDC](https://app.descope.com/settings/project/oidc). Both are off by default. CIMD also needs your client's domain under **Approved domains**, such as `claude.ai` for Claude and Claude Code.
 
 The MCP Server URL must match the URL in your `.env` exactly, including the `/mcp` path and any trailing slash.
 

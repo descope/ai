@@ -65,7 +65,7 @@ def validate_session(session_token: str) -> dict:
         AuthException: If the token is expired or malformed
         jwt.PyJWTError: If the audience or signature is wrong
     """
-    # Leave out audience if your session tokens have no aud claim
+    # If your session tokens have no aud claim, add it with a JWT Template
     return descope_client.validate_session(session_token, audience=DESCOPE_PROJECT_ID)
 ```
 
@@ -140,7 +140,7 @@ Render a Descope Flow and let the web SDK store and refresh the tokens. Do not w
 
 2. **FastAPI Dependencies** (`auth/dependencies.py`):
 
-Use FastAPI dependencies, not decorators, to protect endpoints. An invalid session returns a `401`, and a valid session without the permission returns a `403`. If your session tokens have no `aud` claim, this check rejects every signed-in user. Add your project ID as `aud` with a JWT Template (https://docs.descope.com/management/token/jwt-templates), or leave out `audience`. The functions are plain `def`, so FastAPI runs them in a worker thread while the SDK fetches signing keys. The full guide with a React frontend is at https://docs.descope.com/getting-started/fastapi.
+Use FastAPI dependencies, not decorators, to protect endpoints. An invalid session returns a `401`, and a valid session without the permission returns a `403`. If your session tokens have no `aud` claim, this check rejects every signed-in user. To fix that, add your project ID as `aud` with a JWT Template (https://docs.descope.com/management/token/jwt-templates). Do not remove `audience` instead, because the API can then also accept tokens that your project issued for other services. The functions are plain `def`, so FastAPI runs them in a worker thread while the SDK fetches signing keys. The full guide with a React frontend is at https://docs.descope.com/getting-started/fastapi.
 ```python
 from typing import Optional
 

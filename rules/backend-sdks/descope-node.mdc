@@ -132,7 +132,7 @@ const replaceResponse = await descope.password.replace('user@example.com', 'oldP
 
 ### Token Validation
 
-These methods throw when the token is missing, expired, or invalid. Always pass `audience`, so that only tokens issued for your application are accepted. By default, the `aud` claim in a session token is your project ID.
+These methods throw when the token is missing, expired, or invalid. Pass `audience`, so that only tokens with your project ID in the `aud` claim are accepted. If your session tokens have no `aud` claim, this check rejects every signed-in user. Add your project ID as `aud` with a JWT Template (https://docs.descope.com/management/token/jwt-templates), or leave out `audience`.
 ```javascript
 const audience = 'YOUR_PROJECT_ID'
 
@@ -350,7 +350,7 @@ const descope = DescopeClient({
 
 Remember to:
 1. Never expose your management key in client-side code
-2. Always validate tokens on the server side, and pass `audience`
+2. Always validate tokens on the server side, and pass `audience` when they have an `aud` claim
 3. Implement proper error handling
 4. Follow security best practices
 5. Keep dependencies updated

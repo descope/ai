@@ -1,5 +1,5 @@
 ---
-description: 
+description: Descope Node.js SDK (@descope/node-sdk) for backend authentication, including Express middleware, session validation, roles, and user management
 globs: 
 alwaysApply: false
 ---
@@ -9,7 +9,7 @@ This guide provides comprehensive information about integrating and using the De
 
 ## Requirements
 
-- Node.js version 14 or above
+- Node.js 20.19 or later on the 20 line, or 22.12 or later
 - npm or yarn package manager
 
 ## Installation and Setup
@@ -19,17 +19,17 @@ Install the Descope SDK:
 npm install @descope/node-sdk
 ```
 
-Initialize the SDK:
+Initialize the SDK. The package has a default export and no named `Descope` export. In an ES module, use `import DescopeClient from '@descope/node-sdk'`.
 ```javascript
-const { Descope } = require('@descope/node-sdk')
+const DescopeClient = require('@descope/node-sdk')
 
 // For authentication only
-const descope = Descope({
+const descope = DescopeClient({
     projectId: 'YOUR_PROJECT_ID'
 })
 
 // For management functions
-const descopeManagement = Descope({
+const descopeManagement = DescopeClient({
     projectId: 'YOUR_PROJECT_ID',
     managementKey: 'YOUR_MANAGEMENT_KEY'
 })
@@ -37,13 +37,13 @@ const descopeManagement = Descope({
 
 ## Authentication Methods
 
+Prefer a Descope Flow in the frontend for sign-in, and use these methods only for custom backend authentication. Each call resolves to `{ ok, data, error }`, so check `ok` before you read `data`.
+
 ### 1. Magic Link Authentication
 ```javascript
 // Generate and send magic link
-await descope.magicLink.signUp({
-    loginId: 'user@example.com',
-    redirectUrl: 'https://your-app.com/callback'
-})
+// The delivery method is part of the call: .email, .sms, or .whatsapp
+await descope.magicLink.signUp.email('user@example.com', 'https://your-app.com/callback')
 
 // Verify magic link
 const authResponse = await descope.magicLink.verify(token)
@@ -52,16 +52,11 @@ const authResponse = await descope.magicLink.verify(token)
 ### 2. OTP (One-Time Password)
 ```javascript
 // Start OTP flow
-await descope.otp.signUpOrIn({
-    loginId: 'user@example.com',
-    deliveryMethod: 'email' // or 'sms', 'whatsapp', 'voice'
-})
+// The delivery method is part of the call: .email, .sms, .voice, or .whatsapp
+await descope.otp.signUpOrIn.email('user@example.com')
 
 // Verify OTP
-const authResponse = await descope.otp.verify({
-    loginId: 'user@example.com',
-    code: '123456'
-})
+const authResponse = await descope.otp.verify.email('user@example.com', '123456')
 ```
 
 ### 3. Enchanted Link
@@ -80,10 +75,9 @@ await descope.enchantedLink.verify(token)
 ### 4. OAuth/Social Sign-In
 ```javascript
 // Initialize OAuth flow
-const authURL = descope.oauth.start({
-    provider: 'google', // or 'github', 'facebook', etc.
-    redirectUrl: 'https://your-app.com/oauth/callback'
-})
+// Use .google, .github, .facebook, and so on
+const urlRes = await descope.oauth.start.google('https://your-app.com/oauth/callback')
+// Redirect the user to urlRes.data.url
 
 // Handle OAuth callback
 const authResponse = await descope.oauth.exchange(code)
@@ -93,6 +87,7 @@ const authResponse = await descope.oauth.exchange(code)
 ```javascript
 // Start SAML flow
 const urlRes = await descope.saml.start('tenant-id', 'https://your-app.com/callback')
+// Redirect the user to urlRes.data.url
 
 // Exchange SAML token
 const authResponse = await descope.saml.exchange(code)
@@ -101,16 +96,11 @@ const authResponse = await descope.saml.exchange(code)
 ### 6. TOTP (Time-based One-Time Password)
 ```javascript
 // Start TOTP enrollment
-const totpResponse = await descope.totp.signUp({
-    loginId: 'user@example.com'
-})
-// totpResponse will contain provisioningURL, image, and key
+const totpResponse = await descope.totp.signUp('user@example.com')
+// totpResponse.data contains provisioningURL, image, and key
 
 // Verify TOTP
-const authResponse = await descope.totp.verify({
-    loginId: 'user@example.com',
-    code: '123456'
-})
+const authResponse = await descope.totp.verify('user@example.com', '123456')
 ```
 
 ### 7. Passwords
@@ -126,7 +116,7 @@ const authResponse = await descope.password.signUp(
 )
 
 // Sign in with password
-const authResponse = await descope.password.signIn('user@example.com', 'securePassword123')
+const signInResponse = await descope.password.signIn('user@example.com', 'securePassword123')
 
 // Reset password
 await descope.password.sendReset('user@example.com', 'https://your-app.com/reset-password')
@@ -135,47 +125,77 @@ await descope.password.sendReset('user@example.com', 'https://your-app.com/reset
 await descope.password.update('user@example.com', 'newPassword123', refreshToken)
 
 // Replace password
-const authResponse = await descope.password.replace('user@example.com', 'oldPassword', 'newPassword')
+const replaceResponse = await descope.password.replace('user@example.com', 'oldPassword', 'newPassword')
 ```
 
 ## Session Management
 
 ### Token Validation
+
+These methods throw when the token is missing, expired, or invalid. Pass `audience`, so that only tokens with your project ID in the `aud` claim are accepted. If your session tokens have no `aud` claim, this check rejects every signed-in user. Add your project ID as `aud` with a JWT Template (https://docs.descope.com/management/token/jwt-templates), or leave out `audience`.
 ```javascript
+const audience = 'YOUR_PROJECT_ID'
+
 // Validate session JWT
-const validationResponse = await descope.validateSession(sessionJwt)
+const validationResponse = await descope.validateSession(sessionJwt, { audience })
 
 // Refresh session
-const refreshResponse = await descope.refresh(refreshToken)
+const refreshResponse = await descope.refreshSession(refreshToken, { audience })
 
 // Combined validate and refresh
-const authInfo = await descope.validateAndRefreshSession(sessionJwt, refreshToken)
+const authInfo = await descope.validateAndRefreshSession(sessionJwt, refreshToken, { audience })
 ```
 
 ### Express Middleware
+
+This example needs `npm install express cookie-parser`. The full guide, including the login page, is at https://docs.descope.com/getting-started/express.
 ```javascript
 const express = require('express')
-const { Descope } = require('@descope/node-sdk')
+const cookieParser = require('cookie-parser')
+const DescopeClient = require('@descope/node-sdk')
+
+const projectId = process.env.DESCOPE_PROJECT_ID
+const descope = DescopeClient({ projectId })
 
 const app = express()
-const descope = Descope({ projectId: 'YOUR_PROJECT_ID' })
+app.use(cookieParser())
 
-// Create middleware
-const authMiddleware = async (req, res, next) => {
+// Validates the session. Use it on every route that needs a signed-in user.
+const requireSession = async (req, res, next) => {
+    // The session token is in the Authorization header or the DS cookie
+    const bearer = req.headers.authorization?.replace(/^Bearer /, '')
+    const sessionToken = bearer ?? req.cookies[DescopeClient.SessionTokenCookieName]
+    // The DSR cookie exists only when Descope manages refresh tokens in cookies
+    const refreshToken = req.cookies[DescopeClient.RefreshTokenCookieName]
+
+    let authInfo
     try {
-        const sessionToken = req.headers.authorization?.split(' ')[1]
-        const refreshToken = req.cookies?.refreshToken
-        
-        const authInfo = await descope.validateAndRefreshSession(sessionToken, refreshToken)
-        req.user = authInfo
-        next()
+        authInfo = await descope.validateAndRefreshSession(sessionToken, refreshToken, { audience: projectId })
     } catch (error) {
-        res.status(401).json({ error: 'Unauthorized' })
+        return res.status(401).json({ error: 'Unauthorized' })
     }
+
+    // A refresh returns new cookies for the browser
+    if (authInfo.cookies?.length) res.append('Set-Cookie', authInfo.cookies)
+    req.auth = authInfo
+    next()
 }
 
-// Use middleware
-app.use('/protected', authMiddleware)
+// Runs after requireSession. A valid session without the role gets a 403.
+const requireRole = (role) => (req, res, next) => {
+    if (!descope.validateRoles(req.auth, [role])) {
+        return res.status(403).json({ error: 'Forbidden' })
+    }
+    next()
+}
+
+app.get('/api/profile', requireSession, (req, res) => {
+    res.json({ userId: req.auth.token.sub })
+})
+
+app.get('/api/admin', requireSession, requireRole('admin'), (req, res) => {
+    res.json({ ok: true })
+})
 ```
 
 ## Role & Permission Validation
@@ -249,17 +269,17 @@ await descope.logoutAll(refreshToken)
 ## Error Handling
 
 ```javascript
-const { DescopeErrors } = require('@descope/node-sdk')
+const DescopeClient = require('@descope/node-sdk')
 
 try {
     const response = await descope.otp.signIn.email(loginId)
-    if (response.error) {
-        switch (response.error.errorCode) {
-            case DescopeErrors.userNotFound:
+    if (!response.ok) {
+        switch (response.error?.errorCode) {
+            case DescopeClient.DescopeErrors.userNotFound:
                 // Handle user not found
                 break
-            case DescopeErrors.rateLimited:
-                // Handle rate limiting
+            case DescopeClient.DescopeErrors.wrongOTPCode:
+                // Handle a wrong code
                 break
             default:
                 // Handle other errors
@@ -276,7 +296,7 @@ try {
 You can provide your own public key instead of downloading it from Descope's servers:
 
 ```javascript
-const descope = Descope({
+const descope = DescopeClient({
     projectId: 'YOUR_PROJECT_ID',
     publicKey: '{"alg":"RS256", ... }'
 })
@@ -286,40 +306,43 @@ const descope = Descope({
 
 ### Test Users
 ```javascript
-// Create test user
-await descope.management.user.createTestUser('test@example.com', {
+// Create test user. These calls need a client that has a management key.
+await descopeManagement.management.user.createTestUser('test@example.com', {
     email: 'test@example.com',
-    name: 'Test User'
+    displayName: 'Test User'
 })
 
 // Generate OTP for test user
-const { code } = await descope.management.user.generateOTPForTestUser(
+const otpRes = await descopeManagement.management.user.generateOTPForTestUser(
     'email',
     'test@example.com'
 )
+// otpRes.data.code
 
 // Generate magic link for test user
-const { link } = await descope.management.user.generateMagicLinkForTestUser(
+const magicLinkRes = await descopeManagement.management.user.generateMagicLinkForTestUser(
     'email',
     'test@example.com',
     'https://your-app.com/callback'
 )
+// magicLinkRes.data.link
 
 // Generate enchanted link for test user
-const { link, pendingRef } = await descope.management.user.generateEnchantedLinkForTestUser(
+const enchantedLinkRes = await descopeManagement.management.user.generateEnchantedLinkForTestUser(
     'test@example.com',
     'https://your-app.com/callback'
 )
+// enchantedLinkRes.data.link and enchantedLinkRes.data.pendingRef
 
 // Clean up test users
-await descope.management.user.deleteAllTestUsers()
+await descopeManagement.management.user.deleteAllTestUsers()
 ```
 
 ## Best Practices
 
 1. **Environment Variables**
 ```javascript
-const descope = Descope({
+const descope = DescopeClient({
     projectId: process.env.DESCOPE_PROJECT_ID,
     managementKey: process.env.DESCOPE_MANAGEMENT_KEY
 })
@@ -327,7 +350,7 @@ const descope = Descope({
 
 Remember to:
 1. Never expose your management key in client-side code
-2. Always validate tokens on the server side
+2. Always validate tokens on the server side, and pass `audience` when they have an `aud` claim
 3. Implement proper error handling
 4. Follow security best practices
 5. Keep dependencies updated

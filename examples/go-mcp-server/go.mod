@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/descope/go-sdk v1.46.0
-	github.com/modelcontextprotocol/go-sdk v1.9.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 )
 
 require (

@@ -17,7 +17,7 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@modelcontextprotocol/server": "2.4.0",
     "agents": "^0.35.0",
-    "hono": "^4.13.23",
+    "hono": "^5.0.0",
     "jose": "^6.2.19",
     "zod": "^4.6.7"
   },

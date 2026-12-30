@@ -1,6 +1,6 @@
 module github.com/descope/ai/examples/go-mcp-server
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/descope/go-sdk v1.46.0

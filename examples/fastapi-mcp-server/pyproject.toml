@@ -21,3 +21,8 @@ dependencies = [
 package = false
 # fastapi-mcp 0.4.0 (latest) is not compatible with mcp 2.x
 constraint-dependencies = ["mcp<2"]
+
+[tool.uv.audit]
+# Pillow ImageMath advisory with no patched release yet. This example does not use ImageMath.
+# The audit fails again once a fixed version is published.
+ignore-until-fixed = ["GHSA-rr9w-vmjp-9cg9"]

@@ -21,7 +21,7 @@ official SDK's built-in `auth.RequireBearerToken` middleware.
 
 ## Requirements
 
-- Go 1.27.4+
+- Go 1.27.5+
 - A Descope project
 
 ## Environment Variables

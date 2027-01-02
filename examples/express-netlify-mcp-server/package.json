@@ -14,7 +14,7 @@
     "deploy:prod": "bunx --package netlify-cli netlify deploy --prod --build"
   },
   "dependencies": {
-    "@descope/mcp-express": "^1.6.0",
+    "@descope/mcp-express": "^2.0.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
